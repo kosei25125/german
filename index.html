@@ -4026,6 +4026,21 @@ function getVocabPool() {
   return list;
 }
 
+function pickNextCandidate(source) {
+  if (source.length <= 1) return source[0];
+  const recentWindow = Math.min(12, Math.max(1, source.length - 1));
+  const recentIds = new Set(questionHistory.slice(-recentWindow).map(q => q.id));
+  let pool = source.filter(q => !recentIds.has(q.id));
+  if (pool.length === 0) pool = source.filter(q => !currentQ || q.id !== currentQ.id);
+  if (pool.length === 0) pool = source;
+
+  const stemOf = q => (q.ja || "").replace(/^(A:|B:)\s*/g, "").replace(/[A-Za-zÄÖÜäöüß]+/g, "_").slice(0, 14);
+  const recentStems = new Set(questionHistory.slice(-4).map(stemOf));
+  const diversePool = pool.filter(q => !recentStems.has(stemOf(q)));
+  const finalPool = diversePool.length > 0 ? diversePool : pool;
+  return finalPool[Math.floor(Math.random() * finalPool.length)];
+}
+
 function nextQuestion() {
   if (currentMode === "flashcard" && fcType === "vocab") {
     const vPool = getVocabPool();
@@ -4071,10 +4086,7 @@ function nextQuestion() {
     const unsolvedInPool = pool.filter(q => !solvedIds.has(q.id));
     const source = unsolvedInPool.length > 0 ? unsolvedInPool : pool;
 
-    let candidate = source[Math.floor(Math.random() * source.length)];
-    if (source.length > 1 && currentQ && candidate.id === currentQ.id) {
-      candidate = source[(source.indexOf(candidate) + 1) % source.length];
-    }
+    const candidate = pickNextCandidate(source);
     questionHistory = questionHistory.slice(0, historyIndex + 1);
     questionHistory.push(candidate);
     if (questionHistory.length > 50) questionHistory.shift();
@@ -4110,10 +4122,7 @@ function nextQuestion() {
   const activeSolved = getActiveSolvedSet();
   const unsolved = pool.filter(q => !activeSolved.has(q.id));
   const source = unsolved.length > 0 ? unsolved : pool;
-  let candidate = source[Math.floor(Math.random() * source.length)];
-  if (source.length > 1 && currentQ && candidate.id === currentQ.id) {
-    candidate = source[(source.indexOf(candidate) + 1) % source.length];
-  }
+  const candidate = pickNextCandidate(source);
   questionHistory = questionHistory.slice(0, historyIndex + 1);
   questionHistory.push(candidate);
   if (questionHistory.length > 50) questionHistory.shift();
