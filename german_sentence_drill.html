@@ -3717,8 +3717,24 @@ function setSubFilter(sub) {
   nextQuestion();
 }
 
+function dedupeBySentence(list) {
+  const seen = new Set();
+  const out = [];
+  for (const q of list) {
+    const key = normalizeGermanText(getCleanGermanSentence(q), false);
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(q);
+    }
+  }
+  return out;
+}
+
 function updateLessonProgress() {
-  const lessonQs = getBookQuestions().filter(q => q.lessonIdx === selectedLesson);
+  let lessonQs = getBookQuestions().filter(q => q.lessonIdx === selectedLesson);
+  if (currentMode === "reorder" || currentMode === "translate") {
+    lessonQs = dedupeBySentence(lessonQs);
+  }
   const activeSolved = getActiveSolvedSet();
   const cleared = lessonQs.filter(q => activeSolved.has(q.id)).length;
   const total = lessonQs.length;
@@ -3734,6 +3750,9 @@ function getFilteredPool() {
   }
   let list = all.filter(q => q.lessonIdx === selectedLesson || (!q.lessonIdx && selectedLesson === 1));
   if (subFilter !== "all") list = list.filter(q => q.subType === subFilter);
+  if (currentMode === "reorder" || currentMode === "translate") {
+    list = dedupeBySentence(list);
+  }
   return list;
 }
 
@@ -4028,16 +4047,27 @@ function getVocabPool() {
 
 function pickNextCandidate(source) {
   if (source.length <= 1) return source[0];
-  const recentWindow = Math.min(12, Math.max(1, source.length - 1));
+  const sentOf = q => normalizeGermanText(getCleanGermanSentence(q), false);
+  const stemOf = q => (q.ja || "").replace(/^(A:|B:)\s*/g, "").replace(/[A-Za-zÄÖÜäöüß]+/g, "_").slice(0, 14);
+
+  const recentWindow = Math.min(20, Math.max(1, source.length - 1));
   const recentIds = new Set(questionHistory.slice(-recentWindow).map(q => q.id));
   let pool = source.filter(q => !recentIds.has(q.id));
   if (pool.length === 0) pool = source.filter(q => !currentQ || q.id !== currentQ.id);
   if (pool.length === 0) pool = source;
 
-  const stemOf = q => (q.ja || "").replace(/^(A:|B:)\s*/g, "").replace(/[A-Za-zÄÖÜäöüß]+/g, "_").slice(0, 14);
-  const recentStems = new Set(questionHistory.slice(-4).map(stemOf));
+  const uniqueSentCount = new Set(source.map(sentOf)).size;
+  const sentWindow = Math.min(15, Math.max(1, uniqueSentCount - 1));
+  const recentSents = new Set(questionHistory.slice(-sentWindow).map(sentOf));
+  const diffSentPool = pool.filter(q => !recentSents.has(sentOf(q)));
+  if (diffSentPool.length > 0) pool = diffSentPool;
+
+  const uniqueStemCount = new Set(source.map(stemOf)).size;
+  const stemWindow = Math.min(8, Math.max(1, uniqueStemCount - 1));
+  const recentStems = new Set(questionHistory.slice(-stemWindow).map(stemOf));
   const diversePool = pool.filter(q => !recentStems.has(stemOf(q)));
   const finalPool = diversePool.length > 0 ? diversePool : pool;
+
   return finalPool[Math.floor(Math.random() * finalPool.length)];
 }
 
