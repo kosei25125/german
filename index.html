@@ -1531,6 +1531,261 @@ const LESSON_SEEDS = {
     return out;
   }
 
+
+const MISSING_VERB_QUESTIONS = {
+  ideal: {
+    1: [
+      ["Ich ___ gern Pizza. (essen)", "esse", ["isst","esst","essen"], "私はピザを食べるのが好きです。", "essen の ich の形", "主語が ich なので語尾 -e をつけて esse になります。"],
+      ["Wir ___ morgens immer Tee. (trinken)", "trinken", ["trinke","trinkst","trinkt"], "私たちは朝いつも紅茶を飲みます。", "trinken の wir の形", "主語が wir なので不定詞と同形の trinken になります。"],
+      ["Das Kind ___ noch tief. (schlafen)", "schläft", ["schlafe","schläfst","schlafen"], "その子どもはまだぐっすり眠っています。", "schlafen（a→ä）の 3人称単数", "schlafen は er/sie/es で a→ä と変化し schläft になります。"],
+      ["Wo ___ du gerade? (sitzen)", "sitzt", ["sitze","sitzen","sitzst"], "君は今どこに座っていますか？", "語幹末 -z の du の変化", "語幹が -z で終わる sitzen は du で -t のみをつけ sitzt になります。"],
+      ["Der Tisch ___ dort am Fenster. (stehen)", "steht", ["stehe","stehst","stehen"], "その机はあそこの窓際に立っています。", "stehen の 3人称単数", "主語が der Tisch（3人称単数）なので steht になります。"]
+    ],
+    2: [
+      ["Wie ___ dein Bruder? (heißen)", "heißt", ["heiße","heißen","heißst"], "君のお兄さんは何という名前ですか？", "語幹末 -ß の 3人称単数", "主語が dein Bruder（3人称単数）なので heißt になります。"],
+      ["Was ___ ihr am Wochenende? (machen)", "macht", ["machen","machst","mache"], "君たちは週末に何をしますか？", "machen の ihr の形", "主語が ihr なので語幹 mach + t = macht になります。"],
+      ["Wir ___ morgen nach Wien. (fliegen)", "fliegen", ["fliegt","fliege","fliegst"], "私たちは明日Wienへ飛行機で行きます。", "fliegen の wir の形", "主語が wir なので不定詞と同形の fliegen になります。"],
+      ["Ich ___ heute zu Hause. (bleiben)", "bleibe", ["bleibst","bleibt","bleiben"], "私は今日家にとどまります。", "bleiben の ich の形", "主語が ich なので語尾 -e をつけて bleibe になります。"],
+      ["Meine Großeltern ___ auf dem Land. (leben)", "leben", ["lebt","lebe","lebst"], "私の祖父母は田舎で暮らしています。", "leben の複数形", "主語が meine Großeltern（複数）なので leben になります。"]
+    ],
+    3: [
+      ["Mein Bruder ___ bald Arzt. (werden)", "wird", ["werde","wirst","werden"], "私の兄はもうすぐ医者になります。", "werden（不規則・3人称単数）", "werden の er/sie/es の形は不規則で wird になります。"],
+      ["___ du, wo der Bahnhof ist? (wissen)", "Weißt", ["Weiß","Wisst","Wissen"], "君は駅がどこにあるか知っていますか？", "wissen の du の形", "wissen は単数で幹母音が変わり、du では weißt になります。"],
+      ["Dieses Lied ___ mir sehr gut. (gefallen)", "gefällt", ["gefallt","gefalle","gefallen"], "私はこの歌がとても気に入っています。", "gefallen（a→ä）の 3人称単数", "gefallen は3人称単数で a→ä と変化し gefällt になります。"],
+      ["Er ___ jeden Morgen im Park. (laufen)", "läuft", ["laufe","läufst","laufen"], "彼は毎朝公園を走ります。", "laufen（a→ä）の 3人称単数", "laufen は er/sie/es で läuft になります。"],
+      ["Wie lange ___ du sonntags? (schlafen)", "schläfst", ["schlafe","schläft","schlafen"], "君は日曜日にどのくらい眠りますか？", "schlafen（a→ä）の du の形", "schlafen は du で a→ä となり schläfst になります。"],
+      ["Was ___ ihr heute Abend? (essen)", "esst", ["isst","esse","essen"], "君たちは今晩何を食べますか？", "essen の ihr の形", "ihr では幹母音変化せず esst になります。"],
+      ["Wen ___ er heute Nachmittag? (treffen)", "trifft", ["treffe","triffst","treffen"], "彼は今日の午後誰に会いますか？", "treffen（e→i）の 3人称単数", "treffen は er/sie/es で e→i と変化し trifft になります。"],
+      ["Wir ___ vor dem Kino auf Anna. (warten)", "warten", ["wartet","warte","wartest"], "私たちは映画館の前でAnnaを待っています。", "warten の wir の形", "主語が wir なので warten になります。"],
+      ["Warum ___ du mir nicht? (antworten)", "antwortest", ["antwortst","antwortet","antworte"], "なぜ君は私に返事をしないのですか？", "語幹末 -t の du の変化", "語幹が -t で終わる antworten は du で -est をつけ antwortest になります。"],
+      ["Ich ___ samstags in einem Café. (jobben)", "jobbe", ["jobbst","jobbt","jobben"], "私は土曜日にカフェでアルバイトをしています。", "jobben の ich の形", "主語が ich なので jobbe になります。"]
+    ],
+    4: [
+      ["Ich ___ gerade eine E-Mail an meinen Freund. (schreiben)", "schreibe", ["schreibst","schreibt","schreiben"], "私は今友人にメールを書いています。", "schreiben の ich の形", "主語が ich なので schreibe になります。"]
+    ],
+    5: [
+      ["Wie viel ___ diese Jacke? (kosten)", "kostet", ["kost","koste","kosten"], "このジャケットはいくらですか？", "語幹末 -t の 3人称単数", "語幹が -t で終わる kosten は3人称単数で -et をつけ kostet になります。"],
+      ["Die Kinder ___ ihre Großeltern sehr. (lieben)", "lieben", ["liebt","liebe","liebst"], "子どもたちは祖父母をとても愛しています。", "lieben の複数形", "主語が die Kinder（複数）なので lieben になります。"],
+      ["Dieses Fahrrad ___ meinem Bruder. (gehören)", "gehört", ["gehöre","gehörst","gehören"], "この自転車は私の兄のものです。", "gehören + 3格", "主語が dieses Fahrrad（単数）なので gehört になります。"],
+      ["Wir ___ gern klassische Musik. (hören)", "hören", ["hört","höre","hörst"], "私たちはクラシック音楽を聴くのが好きです。", "hören の wir の形", "主語が wir なので hören になります。"],
+      ["___ Sie noch etwas für die Reise? (brauchen)", "Brauchen", ["Braucht","Brauche","Brauchst"], "あなたは旅行のためにまだ何か必要ですか？", "brauchen の敬称 Sie の形", "敬称 Sie に対する動詞は不定詞と同形の brauchen です。"],
+      ["Ich ___ dir morgen das Paket. (schicken)", "schicke", ["schickst","schickt","schicken"], "私は明日君にその小包を送ります。", "schicken + 3格 + 4格", "主語が ich なので schicke になります。"]
+    ],
+    6: [
+      ["Der Unterricht ___ um halb neun. (beginnen)", "beginnt", ["beginne","beginnst","beginnen"], "授業は8時半に始まります。", "beginnen の 3人称単数", "非分離動詞 beginnen はそのまま語尾 -t をつけ beginnt になります。"],
+      ["Wann ___ du aus Berlin ___? (zurückkommen)", "kommst ... zurück", ["komm ... zurück","zurückkommst","kommt ... zurück"], "君はいつBerlinから戻ってきますか？", "分離動詞 zurückkommen（du）", "疑問文では定動詞 kommst が2番目、前つづり zurück が文末に置かれます。"],
+      ["Es ___ heute den ganzen Tag. (regnen)", "regnet", ["regnt","regne","regnen"], "今日は一日中雨が降っています。", "天気の非人称主語 es + regnen", "語幹 regn- の3人称単数は -et をつけ regnet になります。"],
+      ["Im Januar ___ es in Sapporo oft. (schneien)", "schneit", ["schneie","schneist","schneien"], "1月にはSapporoでよく雪が降ります。", "天気の非人称主語 es + schneien", "es に対する schneien の形は schneit です。"],
+      ["Der Bus ___ um zehn Uhr am Bahnhof ___. (ankommen)", "kommt ... an", ["ankommt","komme ... an","kommen ... an"], "バスは10時に駅に到着します。", "分離動詞 ankommen（3人称単数）", "定動詞 kommt が2番目、前つづり an が文末に置かれます。"],
+      ["Ich ___ zum Geburtstag viele Geschenke. (bekommen)", "bekomme", ["bekommst","bekommt","bekommen"], "私は誕生日にたくさんのプレゼントをもらいます。", "非分離動詞 bekommen（ich）", "be- は非分離前つづりなので分離せず bekomme になります。"],
+      ["Wir ___ dich herzlich zur Party ___. (einladen)", "laden ... ein", ["einladen","ladet ... ein","lädst ... ein"], "私たちは君をパーティーに心より招待します。", "分離動詞 einladen（wir）", "定動詞 laden が2番目、前つづり ein が文末に置かれます。"],
+      ["Er ___ im Urlaub sehr gern im Meer. (tauchen)", "taucht", ["tauche","tauchst","tauchen"], "彼は休暇中に海で潜るのがとても好きです。", "tauchen の 3人称単数", "主語が er なので taucht になります。"],
+      ["Kannst du gut ___? (schwimmen)", "schwimmen", ["schwimmst","schwimmt","geschwommen"], "君は上手に泳げますか？", "話法助動詞 + 不定詞", "話法助動詞 kannst と組み合わさるため文末は不定詞 schwimmen になります。"]
+    ],
+    7: [
+      ["Mein Vater ___ am Sonntag für uns. (kochen)", "kocht", ["koche","kochst","kochen"], "私の父は日曜日に私たちのために料理をします。", "kochen の 3人称単数", "主語が mein Vater（3人称単数）なので kocht になります。"],
+      ["Ich ___ diesen langen Satz leider nicht. (verstehen)", "verstehe", ["verstehst","versteht","verstehen"], "私は残念ながらこの長い文が理解できません。", "非分離動詞 verstehen（ich）", "ver- は非分離前つづりなので分離せず verstehe になります。"],
+      ["Der Film ___ ungefähr zwei Stunden. (dauern)", "dauert", ["dauern","daure","dauerst"], "その映画は約2時間続きます。", "dauern の 3人称単数", "主語が der Film（3人称単数）なので dauert になります。"]
+    ],
+    9: [
+      ["Welcher Film ___ heute Abend im Kino? (laufen)", "läuft", ["laufe","läufst","laufen"], "今晩映画館でどの映画が上映されていますか？", "laufen（a→ä）の 3人称単数", "「（映画が）上映される」も laufen を使い、3人称単数は läuft です。"],
+      ["Meine Schwester ___ nächsten Monat in Wien. (heiraten)", "heiratet", ["heirat","heirate","heiraten"], "私の姉は来月Wienで結婚します。", "heiraten の 3人称単数", "語幹が -t で終わるため -et をつけ heiratet になります。"],
+      ["Bitte ___ Sie das Fenster! Es ist warm hier. (öffnen)", "öffnen", ["öffnet","öffne","öffnest"], "どうか窓を開けてください。ここは暑いです。", "Sie に対する命令形", "敬称 Sie の命令形は「動詞原形 + Sie」で öffnen Sie になります。"]
+    ],
+    10: [
+      ["Die Suppe ___ heute wirklich ausgezeichnet. (schmecken)", "schmeckt", ["schmecke","schmeckst","schmecken"], "今日のスープは本当においしい味がします。", "schmecken の 3人称単数", "主語が die Suppe（3人称単数）なので schmeckt になります。"]
+    ],
+    11: [
+      ["Ich ___ mich neben meine Freundin auf die Bank. (setzen)", "setze", ["setzt","sitze","setzen"], "私はベンチの女友達の隣に腰掛けます。", "再帰動詞 sich setzen（動作）", "「腰掛ける」という動作は再帰動詞 sich setzen を使います。"],
+      ["Erinnerst du dich noch ___ unseren Urlaub? (前置詞)", "an", ["auf","über","für"], "君はまだ私たちの休暇を覚えていますか？", "sich erinnern an + 4格", "「〜を思い出す／覚えている」は sich erinnern an + 4格です。"],
+      ["Wir ___ uns heute Abend einen neuen Film ___. (ansehen)", "sehen ... an", ["ansehen","sieht ... an","seht ... an"], "私たちは今晩新しい映画を観ます。", "分離・再帰動詞 sich ansehen", "定動詞 sehen が2番目、前つづり an が文末に置かれます。"],
+      ["Vor dem Essen ___ ich mir die Hände. (waschen)", "wasche", ["wäschst","wäscht","waschen"], "食事の前に私は手を洗います。", "再帰代名詞3格 + waschen", "主語が ich なので語尾 -e の wasche になります。"]
+    ],
+    12: [
+      ["Das Bild ___ seit Jahren an dieser Wand. (hängen / 過去形)", "hing", ["hängte","hang","gehangen"], "その絵は何年もこの壁に掛かっていました。", "hängen（自動詞・強変化）の過去形", "「掛かっている」という自動詞の hängen は強変化し、過去形は hing です。"],
+      ["Was ___ der Lehrer am Ende der Stunde? (sagen / 過去形)", "sagte", ["sagt","gesagt","sagten"], "先生は授業の終わりに何と言いましたか？", "sagen の過去形（3人称単数）", "弱変化動詞 sagen の3人称単数過去形は sagte です。"],
+      ["Wir ___ eigentlich um acht Uhr hier sein. (sollen / 過去形)", "sollten", ["sollen","sollte","gesollt"], "私たちは本当は8時にここにいるはずでした。", "話法助動詞 sollen の過去形", "sollen の過去基本形は sollte で、wir では sollten になります。"],
+      ["Als Kind ___ ich keine Karotten. (mögen / 過去形)", "mochte", ["mag","möchte","gemocht"], "子どものころ、私はニンジンが好きではありませんでした。", "話法助動詞 mögen の過去形", "mögen の過去形は幹母音と語幹が変わり mochte になります。"],
+      ["Er ___ sich intensiv mit deutscher Geschichte. (beschäftigen / 過去形)", "beschäftigte", ["beschäftigt","beschäftig","beschäftigten"], "彼はドイツ史に熱心に取り組みました。", "sich beschäftigen mit の過去形", "弱変化動詞 beschäftigen の3人称単数過去形は beschäftigte です。"]
+    ],
+    13: [
+      ["Ich ___ meinen Regenschirm ___, weil es gleich regnet. (mitnehmen)", "nehme ... mit", ["mitnehme","nimmst ... mit","nimmt ... mit"], "もうすぐ雨が降るので、私は傘を持って行きます。", "分離動詞 mitnehmen（ich）", "定動詞 nehme が2番目、前つづり mit が文末に置かれます。"],
+      ["Hast du gestern deinen Bruder ___? (anrufen / 過去分詞)", "angerufen", ["anrufen","geruft","angeruft"], "君は昨日お兄さんに電話をかけましたか？", "分離・強変化動詞 anrufen の過去分詞", "分離動詞は前つづりと語幹の間に -ge- を挟むため angerufen になります。"],
+      ["Meine Oma hat mir oft alte Geschichten ___. (erzählen / 過去分詞)", "erzählt", ["geerzählt","erzählen","erzählte"], "祖母は私によく昔話を語ってくれました。", "非分離動詞 erzählen の過去分詞", "er- は非分離前つづりなので ge- をつけず erzählt になります。"],
+      ["Er hat sein Studium im März ___. (abschließen / 過去分詞)", "abgeschlossen", ["abschließen","geschlossen","abgeschließt"], "彼は3月に大学を修了しました。", "分離・強変化動詞 abschließen の過去分詞", "分離前つづり ab- の後ろに -ge- が入り abgeschlossen になります。"],
+      ["Mein Vater hat das Fahrrad selbst ___. (reparieren / 過去分詞)", "repariert", ["gerepariert","reparieren","reparierte"], "父は自転車を自分で修理しました。", "-ieren で終わる動詞の過去分詞", "-ieren で終わる動詞は ge- をつけず repariert になります。"],
+      ["Wir haben gestern eine Stunde lang ___. (telefonieren / 過去分詞)", "telefoniert", ["getelefoniert","telefonieren","telefonierte"], "私たちは昨日1時間電話で話しました。", "-ieren で終わる動詞の過去分詞", "telefonieren の過去分詞は ge- なしで telefoniert です。"],
+      ["Der berühmte Schriftsteller ist 1955 ___. (sterben / 過去分詞)", "gestorben", ["sterbt","gesterbt","starb"], "その有名な作家は1955年に亡くなりました。", "sterben の過去分詞（sein 支配）", "sterben は強変化動詞で、過去分詞は gestorben です。"],
+      ["Oh nein, ich habe meinen Schlüssel zu Hause ___! (vergessen / 過去分詞)", "vergessen", ["gevergessen","vergesst","vergaß"], "しまった、家に鍵を忘れてしまいました！", "非分離動詞 vergessen の過去分詞", "ver- で始まる強変化動詞なので ge- はつかず vergessen です。"]
+    ],
+    14: [
+      ["Was ___ du in den Sommerferien ___? (vorhaben)", "hast ... vor", ["vorhast","hat ... vor","haben ... vor"], "君は夏休みに何をするつもりですか？", "分離動詞 vorhaben（du）", "定動詞 hast が2番目、前つづり vor が文末に置かれます。"],
+      ["Bitte ___ Sie schnell ___! Der Zug fährt gleich ab. (einsteigen)", "steigen ... ein", ["einsteigen","steigt ... ein","steig ... ein"], "どうか早く乗り込んでください。列車がもうすぐ出発します。", "分離動詞 einsteigen の命令形（Sie）", "Sie の命令形では定動詞 steigen が文頭、前つづり ein が文末に来ます。"],
+      ["An der nächsten Haltestelle müssen wir ___. (aussteigen)", "aussteigen", ["steigen aus","ausgestiegen","steigt aus"], "次の停留所で私たちは降りなければなりません。", "話法助動詞 + 分離動詞の不定詞", "müssen と組み合わせるため文末は分離せず不定詞 aussteigen になります。"],
+      ["In Frankfurt muss ich in den ICE ___. (umsteigen)", "umsteigen", ["steige um","umgestiegen","steigt um"], "Frankfurtで私はICEに乗り換えなければなりません。", "話法助動詞 + umsteigen", "助動詞 muss があるため文末は不定詞 umsteigen になります。"],
+      ["Unser Flugzeug ___ morgen früh um sieben Uhr ___. (abfliegen)", "fliegt ... ab", ["abfliegt","fliegen ... ab","fliegst ... ab"], "私たちの飛行機は明日の朝7時に飛び立ちます。", "分離動詞 abfliegen（3人称単数）", "定動詞 fliegt が2番目、前つづり ab が文末に置かれます。"],
+      ["Die Maschine aus Tokyo ___ pünktlich in München. (landen)", "landet", ["land","lande","landen"], "Tokyo発の便は時間通りにMünchenに着陸します。", "語幹末 -d の 3人称単数", "landen の3人称単数は -et をつけ landet になります。"],
+      ["Ich möchte deine Freunde gern ___. (kennenlernen)", "kennenlernen", ["lerne kennen","kennengelernt","lernst kennen"], "私は君の友達とぜひ知り合いたいです。", "話法助動詞 + kennenlernen", "möchte があるため文末は不定詞 kennenlernen になります。"],
+      ["Ich ___ dir das Buch nächste Woche ___. (zurückgeben)", "gebe ... zurück", ["zurückgebe","gibst ... zurück","gibt ... zurück"], "私は来週その本を君に返します。", "分離動詞 zurückgeben（ich）", "定動詞 gebe が2番目、前つづり zurück が文末に置かれます。"],
+      ["Wir wollen für unseren Urlaub ein Auto ___. (mieten)", "mieten", ["mietet","miete","gemietet"], "私たちは休暇のために車を1台借りたいです。", "話法助動詞 + mieten", "wollen があるため文末は不定詞 mieten になります。"],
+      ["Nächsten Samstag ___ wir in die neue Wohnung ___. (einziehen)", "ziehen ... ein", ["einziehen","zieht ... ein","ziehe ... ein"], "来週の土曜日、私たちは新しいアパートに引っ越して入居します。", "分離動詞 einziehen（wir）", "定動詞 ziehen が2番目、前つづり ein が文末に置かれます。"],
+      ["Ich habe mich ___, nach Deutschland zu gehen. (entschließen / 過去分詞)", "entschlossen", ["geentschlossen","entschließt","entschloss"], "私はドイツへ行く決心をしました。", "sich entschließen の過去分詞", "ent- は非分離前つづりなので ge- なしで entschlossen になります。"],
+      ["Wir müssen uns heute für ein Thema ___. (entscheiden)", "entscheiden", ["entscheidet","entscheide","entschieden"], "私たちは今日1つのテーマに決めなければなりません。", "sich entscheiden für + 4格", "müssen と組み合わせるため不定詞 entscheiden になります。"],
+      ["Man sollte solche Fehler möglichst ___. (vermeiden)", "vermeiden", ["vermeidet","vermeide","vermieden"], "そのようなミスはできるだけ避けるべきです。", "話法助動詞 + vermeiden", "sollte と組み合わせるため不定詞 vermeiden になります。"],
+      ["Die Gruppe muss den Plan bis Freitag ___. (ausarbeiten)", "ausarbeiten", ["arbeitet aus","ausgearbeitet","arbeite aus"], "そのグループは金曜日までに計画を仕上げなければなりません。", "話法助動詞 + 分離動詞", "muss があるため文末は不定詞 ausarbeiten になります。"],
+      ["Ich fühle mich in dieser Stadt sehr ___. (心地よく)", "wohl", ["gut","gern","viel"], "私はこの街でとても心地よく感じます。", "sich wohl fühlen", "「心地よく感じる」は熟語 sich wohl fühlen で表します。"]
+    ],
+    15: [
+      ["In dieser Fabrik ___ viele Autos ___. (produzieren / 現在受動)", "werden ... produziert", ["wird ... produziert","sind ... produziert","haben ... produziert"], "この工場では多くの車が生産されています。", "現在受動態（複数主語）", "主語が viele Autos（複数）なので werden + 過去分詞 produziert になります。"],
+      ["Dieses Produkt wird in Deutschland ___. (herstellen / 過去分詞)", "hergestellt", ["geherstellt","herstellen","herstellte"], "この製品はドイツで製造されています。", "分離動詞 herstellen の受動態", "herstellen の過去分詞は her + ge + stellt = hergestellt です。"],
+      ["Die Preise ___ ab nächsten Monat um fünf Prozent ___. (erhöhen / 受動)", "werden ... erhöht", ["wird ... erhöht","werden ... geerhöht","sind ... erhöht"], "価格は来月から5パーセント引き上げられます。", "現在受動態（複数主語）", "非分離動詞 erhöhen の過去分詞は erhöht です。"],
+      ["Alte Geräte werden hier kostenlos ___. (austauschen / 過去分詞)", "ausgetauscht", ["austauschen","geaustauscht","ausgetauschtet"], "古い機器はここで無料交換されます。", "分離動詞 austauschen の過去分詞", "aus + ge + tauscht = ausgetauscht になります。"],
+      ["Bei Problemen können Sie jederzeit telefonisch ___. (nachfragen)", "nachfragen", ["fragen nach","nachgefragt","fragt nach"], "問題があるときはいつでも電話で問い合わせることができます。", "話法助動詞 + 分離動詞 nachfragen", "können があるため文末は不定詞 nachfragen になります。"],
+      ["Herr Becker wird Sie heute Nachmittag ___. (zurückrufen)", "zurückrufen", ["ruft zurück","zurückgerufen","rufen zurück"], "Beckerさんは今日の午後あなたに折り返し電話します。", "未来形 werden + 不定詞", "wird と組み合わせるため文末は不定詞 zurückrufen になります。"],
+      ["Die Bestellung wurde gestern schon ___. (abschicken / 過去分詞)", "abgeschickt", ["geabschickt","abgeschicken","abschickte"], "その注文は昨日すでに発送されました。", "分離動詞 abschicken の過去分詞", "ab + ge + schickt = abgeschickt になります。"],
+      ["Alle Gäste wurden zum Empfang ___. (einladen / 過去分詞)", "eingeladen", ["einladen","geeingeladen","eingeladet"], "すべてのゲストがレセプションに招待されました。", "分離・強変化動詞 einladen の過去分詞", "ein + ge + laden = eingeladen になります。"],
+      ["Diese Firma ___ 1998 von zwei Studenten ___. (gründen / 受動過去)", "wurde ... gegründet", ["wird ... gegründet","war ... gegründet","hat ... gegründet"], "この会社は1998年に2人の学生によって設立されました。", "過去受動態 wurde + 過去分詞", "主語が diese Firma（単数）で過去の出来事なので wurde ... gegründet です。"]
+    ],
+    17: [
+      ["Der Expresszug ___ leider nicht in diesem Dorf. (halten)", "hält", ["halte","haltet","halten"], "急行列車は残念ながらこの村には停まりません。", "halten（a→ä）の 3人称単数", "halten は3人称単数で語幹母音変化と -t 融合により hält になります。"],
+      ["Unsere Abteilungen ___ bei diesem Projekt eng ___. (zusammenarbeiten)", "arbeiten ... zusammen", ["zusammenarbeiten","arbeitet ... zusammen","arbeite ... zusammen"], "私たちの部署はこのプロジェクトで緊密に協力しています。", "分離動詞 zusammenarbeiten（複数）", "定動詞 arbeiten が2番目、前つづり zusammen が文末に来ます。"],
+      ["Er hat mir ___, das Geheimnis für sich zu behalten. (versprechen / 過去分詞)", "versprochen", ["geversprochen","verspricht","versprach"], "彼は秘密を守ると私に約束しました。", "非分離動詞 versprechen の過去分詞", "ver- で始まるため ge- なしで versprochen になります。"],
+      ["Der Wanderweg ___ direkt am Fluss entlang. (verlaufen)", "verläuft", ["verlaufe","verläufst","verlaufen"], "そのハイキングコースはちょうど川沿いに延びています。", "verlaufen（a→ä）の 3人称単数", "非分離動詞 verlaufen は3人称単数で verläuft になります。"],
+      ["Das Rathaus ___ sich im Zentrum der Stadt. (befinden)", "befindet", ["befind","befinde","befinden"], "市庁舎は街の中心に位置しています。", "sich befinden（3人称単数）", "語幹末 -d のため -et をつけ befindet になります。"],
+      ["Die Läufer ___ das Stadion dreimal. (umrunden / 過去形)", "umrundeten", ["umrunden","umrundete","umgerundet"], "ランナーたちは競技場を3周しました。", "umrunden の過去形（複数）", "um- が非分離の弱変化動詞で複数なので umrundeten になります。"],
+      ["Wir müssen ___, wer den Fehler gemacht hat. (herausfinden)", "herausfinden", ["finden heraus","herausgefunden","findet heraus"], "私たちは誰がミスをしたのか突き止めなければなりません。", "話法助動詞 + herausfinden", "müssen があるため文末は不定詞 herausfinden になります。"],
+      ["Durch das Missverständnis ___ ein großes Problem. (entstehen / 過去形)", "entstand", ["entsteht","entstanden","entstande"], "その誤解によって大きな問題が生じました。", "entstehen の過去形（3人称単数）", "entstehen の過去基本形は entstand です。"],
+      ["Die Familie hat ihr altes Auto vor einem Monat ___. (verkaufen / 過去分詞)", "verkauft", ["geverkauft","verkaufen","verkaufte"], "その家族は1か月前に古い車を売りました。", "非分離動詞 verkaufen の過去分詞", "ver- で始まるため ge- をつけず verkauft になります。"]
+    ],
+    18: [
+      ["Wenn ich nicht so müde wäre, würde ich gern ___. (hingehen)", "hingehen", ["gehe hin","hingegangen","geht hin"], "もしこんなに疲れていなければ、ぜひそこへ行きたいのですが。", "würde + 分離動詞の不定詞", "würde と組み合わせるため文末は不定詞 hingehen になります。"],
+      ["Wenn wir uns beeilt hätten, hätten wir den Bus nicht ___. (verpassen / 過去分詞)", "verpasst", ["geverpasst","verpassen","verpasste"], "もし私たちが急いでいたら、バスに乗り遅れなかったでしょうに。", "接続法第2式過去（verpassen）", "ver- で始まる非分離動詞なので過去分詞は verpasst です。"]
+    ],
+    19: [
+      ["Ich hoffe, dass ich die schwere Prüfung ___. (bestehen)", "bestehe", ["bestehst","besteht","bestehen"], "私はその難しい試験に合格することを願っています。", "dass 副文の定動詞（ich）", "主語が ich なので副文末の定動詞は bestehe になります。"],
+      ["Nach dem Bachelor möchte sie in München ___. (weiterstudieren)", "weiterstudieren", ["studiert weiter","weiterstudiert","studiere weiter"], "学士号のあと、彼女はMünchenで引き続き大学で学びたいと考えています。", "話法助動詞 + weiterstudieren", "möchte があるため文末は不定詞 weiterstudieren になります。"],
+      ["Er sagte, dass er auf meine Frage sofort ___. (antworten / 接続法第1式)", "antworte", ["antwortet","antwortete","antworten"], "彼は私の質問にすぐ答えると言いました。", "接続法第1式（er）", "3人称単数の接続法第1式は語幹 + e = antworte になります。"],
+      ["Vergiss bitte nicht, deinen Ausweis ___. (mitbringen / zu不定詞)", "mitzubringen", ["zu mitbringen","mitbringen","mitgebracht"], "どうか身分証明書を持参するのを忘れないでください。", "分離動詞の zu 不定詞", "分離動詞の zu 不定詞は前つづりと語幹の間に zu を入れ mitzubringen になります。"]
+    ],
+    20: [
+      ["Man sagte, der alte König ___ im Winter ___. (sterben / 接続法第1式完了)", "sei ... gestorben", ["ist ... gestorben","habe ... gestorben","wäre ... gestorben"], "その老王は冬に亡くなったと言われました。", "間接話法・過去（sterben）", "sterben は sein 支配なので接続法第1式 sei + 過去分詞 gestorben を使います。"],
+      ["Ich erinnere mich noch gut ___ unseren ersten Schultag. (前置詞)", "an", ["über","auf","für"], "私は私たちの最初の登校日を今でもよく覚えています。", "sich erinnern an + 4格", "「〜を覚えている」は sich erinnern an + 4格で表します。"]
+    ]
+  },
+  kiso: {
+    1: [
+      ["Was ___ du am Sonntag? (tun)", "tust", ["tue","tut","tun"], "君は日曜日に何をしますか？", "tun の du の形", "tun は語幹が tu- なので du では tust になります。"],
+      ["Wir ___ heute zusammen das Abendessen. (machen)", "machen", ["macht","mache","machst"], "私たちは今日一緒に夕食を作ります。", "machen の wir の形", "主語が wir なので machen になります。"],
+      ["Wie ___ ihr den neuen Film? (finden)", "findet", ["findt","finden","finde"], "君たちはその新しい映画をどう思いますか？", "語幹末 -d の ihr の変化", "finden の ihr の形は -et をつけ findet になります。"],
+      ["Ich ___ schon zehn Minuten auf den Bus. (warten)", "warte", ["wartest","wartet","warten"], "私はもう10分間バスを待っています。", "warten の ich の形", "主語が ich なので warte になります。"],
+      ["Worüber ___ die Studenten so laut? (reden)", "reden", ["redet","rede","redest"], "学生たちは何についてそんなに大声で話しているのですか？", "reden の複数形", "主語が die Studenten（複数）なので reden になります。"],
+      ["Der Schüler ___ die Aufgabe schnell aus. (rechnen)", "rechnet", ["rechnt","rechne","rechnen"], "その生徒はその問題を素早く計算します。", "語幹末 -chn の 3人称単数", "rechnen は発音のため -et をつけ rechnet になります。"],
+      ["Wer ___ morgens die Tür des Geschäfts? (öffnen)", "öffnet", ["öffnt","öffne","öffnen"], "朝、誰がお店のドアを開けますか？", "語幹末 -n（前が子音）の 3人称単数", "öffnen は3人称単数で -et をつけ öffnet になります。"],
+      ["Nach dem Lauf ___ er tief und ruhig. (atmen)", "atmet", ["atmt","atme","atmen"], "走ったあと、彼は深く静かに呼吸します。", "語幹末 -tm の 3人称単数", "atmen の3人称単数は -et をつけ atmet になります。"],
+      ["Du ___ wirklich sehr elegant! (tanzen)", "tanzt", ["tanzst","tanze","tanzen"], "君は本当にとてもエレガントに踊りますね！", "語幹末 -z の du の変化", "語幹が -z で終わる tanzen は du で -t のみをつけ tanzt になります。"],
+      ["Meine Katze ___ gern auf dem Sofa. (sitzen)", "sitzt", ["sitze","sitzen","sitzst"], "私の猫はソファーの上に座るのが好きです。", "sitzen の 3人称単数", "主語が meine Katze（3人称単数）なので sitzt になります。"],
+      ["Die Mutter ___ ihr kleines Kind auf die Wange. (küssen)", "küsst", ["küssst","küsse","küssen"], "母親は小さな子どもの頬にキスします。", "語幹末 -ss の 3人称単数", "küssen の3人称単数は küsst になります。"],
+      ["Du ___ deine Nachbarn jeden Morgen freundlich. (grüßen)", "grüßt", ["grüßst","grüße","grüßen"], "君は毎朝近所の人たちに親切にあいさつします。", "語幹末 -ß の du の変化", "語幹が -ß で終わる grüßen は du で -t のみをつけ grüßt になります。"],
+      ["Am Wochenende ___ wir oft in den Bergen. (wandern)", "wandern", ["wandert","wandere","wandernn"], "週末には私たちはよく山でハイキングをします。", "-ern で終わる動詞（wir）", "wandern の wir の形は不定詞と同形の wandern になります。"]
+    ],
+    2: [
+      ["Ich ___ meiner Schwester zum Geburtstag ein Buch. (schenken)", "schenke", ["schenkst","schenkt","schenken"], "私は姉の誕生日に本を1冊贈ります。", "schenken + 3格（人）+ 4格（物）", "「誰々に〜を贈る」は schenken + 3格 + 4格で表します。"]
+    ],
+    3: [
+      ["Wann ___ du deine Freunde in Köln? (treffen)", "triffst", ["treffst","trifft","treffe"], "君はいつKölnで友達に会いますか？", "treffen（e→i）の du の形", "treffen は du で e→i と変化し triffst になります。"],
+      ["Er ___ sich vor dem Essen gründlich die Hände. (waschen)", "wäscht", ["wascht","wasche","wäschst"], "彼は食事の前に手を丁寧に洗います。", "waschen（a→ä）の 3人称単数", "waschen は3人称単数で a→ä と変化し wäscht になります。"],
+      ["___ du mir bitte beim Tragen der Koffer? (helfen)", "Hilfst", ["Helfst","Hilft","Helfe"], "スーツケースを運ぶのを手伝ってくれますか？", "helfen（e→i）の du の形", "helfen は du で e→i と変化し hilfst になります。"],
+      ["Sie ___ heute einen blauen Mantel. (tragen)", "trägt", ["tragt","trage","trägst"], "彼女は今日青いコートを着ています。", "tragen（a→ä）の 3人称単数", "tragen は er/sie/es で a→ä となり trägt になります。"],
+      ["Der Hund ___ den Ball geschickt in der Luft. (fangen)", "fängt", ["fangt","fange","fängst"], "その犬は空中でボールを器用に捕まえます。", "fangen（a→ä）の 3人称単数", "fangen は3人称単数で fängt になります。"],
+      ["Der Gast ___ vorsichtig ins Zimmer. (treten)", "tritt", ["tretet","trete","trittst"], "その客は注意深く部屋へ歩み入ります。", "treten（e→i）の 3人称単数", "treten は3人称単数で e→i と二重子音化により tritt になります。"],
+      ["Pass auf, sonst ___ du gegen den Tisch! (stoßen)", "stößt", ["stoßt","stoße","stößst"], "気をつけて、そうしないと机にぶつかりますよ！", "stoßen（o→ö）の du の形", "stoßen は du で o→ö と変化し stößt になります。"]
+    ],
+    5: [
+      ["Ich ___ für meine Arbeit jeden Tag einen Laptop. (benutzen)", "benutze", ["benutzt","benutzst","benutzen"], "私は仕事のために毎日ノートパソコンを使います。", "benutzen（4格支配・ich）", "主語が ich なので語尾 -e をつけて benutze になります。"],
+      ["Kannst du mir bis morgen dein Wörterbuch ___? (leihen)", "leihen", ["leihst","leiht","geliehen"], "明日まで君の辞書を私に貸してもらえますか？", "leihen + 3格 + 4格", "話法助動詞 kannst があるため文末は不定詞 leihen になります。"]
+    ],
+    8: [
+      ["Wir ___ nächstes Jahr eine Reise nach Österreich machen. (wollen)", "wollen", ["will","willst","wollt"], "私たちは来年オーストリアへ旅行するつもりです。", "話法助動詞 wollen（wir）", "主語が wir なので wollen になります。"],
+      ["Man ___ vor der Prüfung genug schlafen. (sollen)", "soll", ["sollt","sollst","sollen"], "試験の前には十分眠るべきです。", "話法助動詞 sollen（man）", "man は3人称単数扱いなので sollen の形は soll です。"],
+      ["Ich ___ leider nicht, wann der nächste Zug fährt. (wissen)", "weiß", ["weißt","wisse","wissen"], "私は残念ながら次の列車がいつ出るか知りません。", "wissen の ich の形", "wissen の ich の形は不規則で weiß（語尾なし）になります。"],
+      ["Bitte ___ sofort dein Zimmer ___! (aufräumen / du命令)", "räume ... auf", ["aufräumen","räumst ... auf","räumt ... auf"], "すぐに自分の部屋を片づけなさい！", "分離動詞の du 命令形", "du の命令形では定動詞 räume（または räum）が文頭、auf が文末に来ます。"],
+      ["___ Sie bitte niemandem dieses Geheimnis! (verraten / Sie命令)", "Verraten", ["Verratet","Verrate","Verrät"], "どうか誰にもこの秘密を漏らさないでください。", "Sie の命令形", "敬称 Sie の命令形は「動詞原形 + Sie」で Verraten Sie になります。"],
+      ["Das Baby ___ plötzlich ganz laut. (schreien)", "schreit", ["schreie","schreist","schreien"], "赤ちゃんが突然とても大きな声で叫びます。", "schreien の 3人称単数", "主語が das Baby（3人称単数）なので schreit になります。"]
+    ],
+    9: [
+      ["Ich ___ jeden Morgen um halb sieben ___. (aufstehen)", "stehe ... auf", ["aufstehe","stehst ... auf","steht ... auf"], "私は毎朝6時半に起きます。", "分離動詞 aufstehen（ich）", "定動詞 stehe が2番目、前つづり auf が文末に置かれます。"],
+      ["Das Flugzeug ___ um zehn Uhr nach London ___. (abfliegen)", "fliegt ... ab", ["abfliegt","fliegen ... ab","fliegst ... ab"], "飛行機は10時にロンドンへ向けて出発します。", "分離動詞 abfliegen", "定動詞 fliegt が2番目、前つづり ab が文末に置かれます。"],
+      ["Der Film ___ genau um zwanzig Uhr ___. (anfangen)", "fängt ... an", ["anfängt","fangt ... an","fange ... an"], "映画はちょうど20時に始まります。", "分離動詞 anfangen（a→ä）", "fangen が a→ä 変化するため fängt ... an になります。"],
+      ["Ich ___ dich heute Abend gegen acht Uhr ___. (anrufen)", "rufe ... an", ["anrufe","rufst ... an","ruft ... an"], "私は今晩8時ごろ君に電話をかけます。", "分離動詞 anrufen（ich）", "定動詞 rufe が2番目、前つづり an が文末に置かれます。"],
+      ["Kannst du bitte das Fenster ___? (aufmachen)", "aufmachen", ["mache auf","aufgemacht","macht auf"], "どうか窓を開けてくれますか？", "話法助動詞 + 分離動詞", "助動詞 kannst があるため文末は不定詞 aufmachen になります。"],
+      ["Wir ___ am Hauptbahnhof ___. (aussteigen)", "steigen ... aus", ["aussteigen","steigt ... aus","steige ... aus"], "私たちは中央駅で降ります。", "分離動詞 aussteigen（wir）", "定動詞 steigen が2番目、前つづり aus が文末に来ます。"],
+      ["Das kleine Kind ___ abends immer schnell ___. (einschlafen)", "schläft ... ein", ["einschläft","schlaft ... ein","schlafe ... ein"], "その小さな子どもは夜いつもすぐに寝入ります。", "分離動詞 einschlafen（a→ä）", "schlafen は3人称単数で schläft になり、ein が文末に来ます。"],
+      ["Bitte ___ Sie vorn in den Bus ___! (einsteigen)", "steigen ... ein", ["einsteigen","steigt ... ein","steig ... ein"], "どうかバスの前から乗り込んでください。", "分離動詞 einsteigen（Sie 命令）", "Sie の命令形では定動詞 steigen が文頭、ein が文末に来ます。"],
+      ["Mein Bruder ___ nach der Arbeit oft ___. (fernsehen)", "sieht ... fern", ["fernsehen","seht ... fern","sehe ... fern"], "私の兄は仕事のあとよくテレビを見ます。", "分離動詞 fernsehen（e→ie）", "sehen は3人称単数で sieht になり、fern が文末に来ます。"],
+      ["___ du morgen deinen Laptop ___? (mitbringen)", "Bringst ... mit", ["Mitbringst","Bringe ... mit","Bringt ... mit"], "君は明日ノートパソコンを持ってきますか？", "分離動詞 mitbringen（疑問文）", "疑問文では定動詞 Bringst が文頭、mit が文末に来ます。"],
+      ["Alle Studenten ___ an dem Projekt ___. (teilnehmen)", "nehmen ... teil", ["teilnehmen","nimmt ... teil","nehmt ... teil"], "すべての学生がそのプロジェクトに参加します。", "分離動詞 teilnehmen（複数）", "定動詞 nehmen が2番目、前つづり teil が文末に来ます。"],
+      ["Was ___ ihr am Wochenende ___? (vorhaben)", "habt ... vor", ["vorhabt","hat ... vor","haben ... vor"], "君たちは週末に何を予定していますか？", "分離動詞 vorhaben（ihr）", "定動詞 habt が2番目、vor が文末に置かれます。"],
+      ["Nächsten Monat ___ unsere Familie nach Hamburg ___. (umziehen)", "zieht ... um", ["umzieht","ziehen ... um","ziehe ... um"], "来月、私たちの家族はHamburgへ引っ越します。", "分離動詞 umziehen（単数）", "unsere Familie は単数扱いなので zieht ... um になります。"],
+      ["Es zieht! ___ bitte die Tür ___! (zumachen / du命令)", "Mach ... zu", ["Zumach","Machst ... zu","Macht ... zu"], "すきま風が入るよ！どうかドアを閉めて！", "分離動詞 zumachen（du 命令）", "du 命令形では Mach が文頭、zu が文末に来ます。"],
+      ["Wann ___ dein Vater von der Reise ___? (zurückkommen)", "kommt ... zurück", ["zurückkommt","kommst ... zurück","kommen ... zurück"], "君のお父さんはいつ旅行から戻ってきますか？", "分離動詞 zurückkommen", "定動詞 kommt が2番目、zurück が文末に来ます。"],
+      ["Die Touristen ___ das alte Schloss. (besichtigen)", "besichtigen", ["besichtigt","besichtige","besichtigst"], "観光客たちはその古い城を見学します。", "非分離動詞 besichtigen（複数）", "be- は非分離なので分離せず besichtigen になります。"],
+      ["Er ___ die schwierige Prüfung beim ersten Mal. (bestehen)", "besteht", ["bestehe","bestehst","bestehen"], "彼は難しい試験に1回目で合格します。", "非分離動詞 bestehen（3人称単数）", "be- は非分離なので分離せず besteht になります。"],
+      ["Aus dieser Idee ___ ein neues Unternehmen. (entstehen)", "entsteht", ["entstehe","entstehst","entstehen"], "このアイデアから新しい企業が生まれます。", "非分離動詞 entstehen（3人称単数）", "ent- は非分離前つづりなので分離せず entsteht になります。"],
+      ["Im Ausland ___ man viele neue Kulturen. (erleben)", "erlebt", ["erlebe","erlebst","erleben"], "海外では多くの新しい文化を経験します。", "非分離動詞 erleben（man）", "er- は非分離前つづりなので分離せず erlebt になります。"],
+      ["Ich ___ ihn auf dem alten Foto sofort. (erkennen)", "erkenne", ["erkennst","erkennt","erkennen"], "私はその古い写真で彼をすぐに見分けます。", "非分離動詞 erkennen（ich）", "er- は非分離前つづりなので分離せず erkenne になります。"],
+      ["Der starke Sturm ___ viele Häuser im Dorf. (zerstören)", "zerstört", ["zerstöre","zerstörst","zerstören"], "その強い嵐は村の多くの家を破壊します。", "非分離動詞 zerstören（3人称単数）", "zer- は非分離前つづりなので分離せず zerstört になります。"],
+      ["Leider ___ du meine Frage oft. (missverstehen)", "missverstehst", ["missverstehe","missversteht","missverstehen"], "残念ながら君は私の質問をよく誤解します。", "非分離動詞 missverstehen（du）", "miss- は非分離前つづりなので分離せず missverstehst になります。"]
+    ],
+    10: [
+      ["Der Kellner ___ uns sofort die Speisekarte. (bringen / 過去形)", "brachte", ["bringte","bringt","gebracht"], "ウェイターはすぐに私たちにメニューを持ってきました。", "混合変化動詞 bringen の過去形", "bringen は語幹が変わり過去形は brachte になります。"],
+      ["Ich ___ lange über seinen Vorschlag nach. (denken / 過去形)", "dachte", ["denkte","denkt","gedacht"], "私は彼の提案について長く考えました。", "混合変化動詞 denken の過去形", "denken の過去形は不規則で dachte になります。"],
+      ["Früher ___ ich niemanden in dieser Stadt. (kennen / 過去形)", "kannte", ["kennte","kennt","gekannt"], "以前は私はこの街に誰も知り合いがいませんでした。", "混合変化動詞 kennen の過去形", "kennen の過去形は kannte になります。"],
+      ["Niemand ___ die richtige Antwort. (wissen / 過去形)", "wusste", ["wisste","weiß","gewusst"], "誰も正しい答えを知りませんでした。", "混合変化動詞 wissen の過去形", "wissen の過去形は wusste になります。"],
+      ["Wir ___ den Vortrag ohne Probleme. (verstehen / 過去形)", "verstanden", ["verstehten","versteht","verstand"], "私たちはその講演を問題なく理解しました。", "強変化動詞 verstehen の過去形（wir）", "verstehen の過去基本形は verstand で、wir では verstanden です。"],
+      ["Die Firma ___ alle Kunden per E-Mail. (informieren / 過去形)", "informierte", ["informiert","informieren","geinformiert"], "その会社はメールですべての顧客に知らせました。", "-ieren 動詞の過去形", "弱変化動詞 informierte になります。"],
+      ["Der Schaffner ___ unsere Fahrkarten. (kontrollieren / 過去形)", "kontrollierte", ["kontrolliert","kontrollieren","gekontrolliert"], "車掌は私たちの切符を点検しました。", "-ieren 動詞の過去形", "弱変化動詞 kontrollierte になります。"],
+      ["Vor der Prüfung ___ er alle Vokabeln noch einmal. (wiederholen / 過去形)", "wiederholte", ["wiederholt","wiederholten","wiederhol"], "試験の前に彼はすべての単語をもう一度復習しました。", "非分離・弱変化動詞 wiederholen の過去形", "wiederholen（「復習する」は非分離）の過去形は wiederholte です。"],
+      ["Der Maler ___ sein berühmtes Werk im Jahre 1910. (vollenden / 過去形)", "vollendete", ["vollendte","vollendet","vollend"], "その画家は1910年に有名な作品を完成させました。", "非分離・弱変化動詞 vollenden の過去形", "語幹末 -d のため -ete をつけ vollendete になります。"],
+      ["Mein Kollege ___ meinem Plan entschieden. (widersprechen / 過去形)", "widersprach", ["widersprechte","widerspricht","widersprochen"], "私の同僚は私の計画にきっぱり反論しました。", "非分離・強変化動詞 widersprechen の過去形", "widersprechen の3人称単数過去形は widersprach です。"]
+    ],
+    11: [
+      ["Ich bin gestern meinem alten Lehrer auf der Straße ___. (begegnen / 過去分詞)", "begegnet", ["gebegegnet","begegnen","begegnete"], "私は昨日道で昔の先生に出会いました。", "sein 支配・非分離動詞 begegnen の過去分詞", "be- で始まるため ge- なしで begegnet になります。"],
+      ["Was ist hier eigentlich ___? (passieren / 過去分詞)", "passiert", ["gepassiert","passieren","passierte"], "ここでいったい何が起こったのですか？", "sein 支配・-ieren 動詞 passieren", "-ieren 動詞なので ge- なしで passiert になります。"],
+      ["Zum Glück ist niemandem etwas ___. (geschehen / 過去分詞)", "geschehen", ["gegeschehen","geschieht","geschah"], "幸いにも誰にも何も起こりませんでした。", "sein 支配・非分離動詞 geschehen", "ge- で始まる非分離動詞なので過去分詞は geschehen のままです。"],
+      ["Wir haben das schwierige Rätsel endlich ___. (lösen / 過去分詞)", "gelöst", ["gelösen","löst","löste"], "私たちはついにその難しい謎を解きました。", "弱変化動詞 lösen の過去分詞", "規則的な弱変化で ge + lös + t = gelöst になります。"],
+      ["Unsere Mannschaft hat das Spiel leider ___. (verlieren / 過去分詞)", "verloren", ["gevertoren","verliert","verlor"], "私たちのチームは残念ながら試合に負けました。", "非分離・強変化動詞 verlieren の過去分詞", "ver- で始まるため ge- なしで verloren になります。"],
+      ["Sie hat im Wettbewerb den ersten Preis ___. (gewinnen / 過去分詞)", "gewonnen", ["gegewonnen","gewinnt","gewann"], "彼女はコンテストで1等賞を獲得しました。", "非分離・強変化動詞 gewinnen の過去分詞", "ge- で始まる非分離動詞なので gewonnen になります。"],
+      ["Mein Vater ist in einer kleinen Stadt ___. (aufwachsen / 過去分詞)", "aufgewachsen", ["geaufwachsen","aufwachst","aufwuchs"], "私の父は小さな町で育ちました。", "分離・強変化動詞 aufwachsen（sein 支配）", "auf + ge + wachsen = aufgewachsen になります。"],
+      ["Vor Müdigkeit bin ich auf dem Sofa ___. (einschlafen / 過去分詞)", "eingeschlafen", ["geeinschlafen","einschläft","einschlief"], "疲れのあまり私はソファーで寝入ってしまいました。", "分離・強変化動詞 einschlafen（sein 支配）", "ein + ge + schlafen = eingeschlafen になります。"]
+    ],
+    12: [
+      ["Setz ___ bitte hier neben mich! (再帰代名詞・du)", "dich", ["dir","du","sich"], "どうかここ、私の隣に座ってください！", "sich setzen（du の再帰代名詞4格）", "du に対する再帰代名詞4格は dich です。"],
+      ["Ich beschäftige ___ zurzeit viel mit deutscher Literatur. (再帰代名詞・ich)", "mich", ["mir","ich","sich"], "私は目下ドイツ文学に深く取り組んでいます。", "sich beschäftigen mit（ich）", "ich に対する再帰代名詞4格は mich です。"],
+      ["Wir erinnern ___ noch sehr gut an diesen schönen Abend. (再帰代名詞・wir)", "uns", ["euch","sich","wir"], "私たちはその素敵な夜を今でもよく覚えています。", "sich erinnern an（wir）", "wir に対する再帰代名詞は uns です。"],
+      ["Wer kümmert ___ um den Hund, wenn ihr verreist? (再帰代名詞・3人称)", "sich", ["ihn","ihm","mich"], "君たちが旅行するとき、誰が犬の世話をしますか？", "sich kümmern um（3人称）", "wer（3人称単数）に対する再帰代名詞は sich です。"],
+      ["Er hat ___ auf den ersten Blick in sie verliebt. (再帰代名詞・3人称)", "sich", ["ihn","ihm","mich"], "彼は彼女に一目惚れしました。", "sich verlieben in + 4格", "3人称の再帰代名詞は sich です。"],
+      ["Ich muss ___ das Angebot noch genau überlegen. (再帰代名詞・ich 3格)", "mir", ["mich","ich","sich"], "私はその申し出をまだよく熟考しなければなりません。", "sich (3格) etwas (4格) überlegen", "目的語 das Angebot（4格）があるため再帰代名詞は3格の mir になります。"],
+      ["Wir haben ___ gestern eine Ausstellung im Museum angesehen. (sich ansehen / 再帰代名詞・wir)", "uns", ["euch","sich","mir"], "私たちは昨日美術館で展覧会をじっくり見ました。", "sich (3格) etwas ansehen", "wir に対する再帰代名詞は3格・4格とも uns です。"]
+    ],
+    13: [
+      ["Er nahm an dem Wettbewerb teil, ___ viel zu üben. (teilnehmen / ～せずに)", "ohne", ["um","statt","für"], "彼はあまり練習せずにそのコンテストに参加しました。", "ohne ... zu + 不定詞", "「〜せずに」は ohne ... zu + 不定詞で表します。"],
+      ["Der Bus scheint mit Verspätung ___. (ankommen / zu不定詞)", "anzukommen", ["zu ankommen","ankommen","angekommen"], "そのバスは遅れて到着するように思われます。", "scheinen + zu 不定詞（分離動詞）", "分離動詞 ankommen の zu 不定詞は anzukommen です。"],
+      ["Es ___ mir heute wirklich kalt zu sein. (scheinen)", "scheint", ["scheine","scheinst","scheinen"], "私には今日本当に寒いように思われます。", "es scheint + zu 不定詞", "主語が es なので scheint になります。"],
+      ["Mein Großvater ___ nach dem Mittagessen einen Spaziergang zu machen. (pflegen)", "pflegt", ["pflege","pflegst","pflegen"], "私の祖父は昼食後に散歩をするのが常です。", "pflegen + zu 不定詞（習慣）", "「〜するのが常である」は pflegen + zu 不定詞で表します。"],
+      ["Ich ___ jeden Tag, mindestens zwanzig neue Wörter zu lernen. (versuchen)", "versuche", ["versuchst","versucht","versuchen"], "私は毎日少なくとも20個の新しい単語を覚えようと試みています。", "versuchen + zu 不定詞", "主語が ich なので versuche になります。"],
+      ["Hör mal, es ___ schon in der Ferne! (donnern)", "donnert", ["donnere","donnerst","donnern"], "聞いてごらん、遠くですでに雷が鳴っているよ！", "天候の非人称主語 es + donnern", "es に対する donnern の形は donnert です。"],
+      ["Während des Gewitters ___ es hell am Himmel. (blitzen)", "blitzt", ["blitze","blitzst","blitzen"], "雷雨の間、空で明るく稲妻が光ります。", "天候の非人称主語 es + blitzen", "語幹が -z で終わる blitzen は es で blitzt になります。"],
+      ["Mir ist so kalt, ich ___ am ganzen Körper! (frieren)", "friere", ["frierst","friert","frieren"], "とても寒い、体中が凍えそうです！", "frieren の ich の形", "主語が ich なので friere になります。"]
+    ],
+    16: [
+      ["Wenn du gehst, ___ bitte die Tür hinter dir! (schließen / du命令)", "schließ", ["schließt","schließe","schließen"], "出かけるときは、どうか後ろのドアを閉めてね！", "schließen の du 命令形", "du の命令形は語幹（または語幹 + e）で schließ（schließe）になります。"]
+    ],
+    17: [
+      ["Das Mädchen, das in Wien ___, spricht sehr gut Deutsch. (aufwachsen)", "aufwächst", ["aufwachst","aufwachse","aufwachsen"], "Wienで育った（育つ）その女の子はとても上手にドイツ語を話します。", "関係文中の分離動詞 aufwachsen", "関係文では前つづりと定動詞がくっつき、3人称単数 a→ä で aufwächst になります。"]
+    ]
+  }
+};
+
 function buildTextbookPool() {
   const pool = [];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1765,7 +2020,22 @@ function buildTextbookPool() {
         de: s[0], ans: s[1], dist: s[2], ja: s[3], hint: s[4], exp: s[5]
       });
     });
-    const vars = genVariations(l);
+    const rawVars = genVariations(l);
+    const cleanKeyTb = (deStr, ans) => {
+      const parts = ans.split(/\s*\.\.\.\s*/);
+      let idx = 0;
+      return deStr.replace(/___/g, () => parts[idx++] || parts[0]).replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase().replace(/[„"”'.,?!:;—–]/g, " ").replace(/\s+/g, " ").trim();
+    };
+    const seenTb = new Set(seeds.map(s => cleanKeyTb(s[0], s[1])));
+    const vars = [];
+    const addVarTb = (v) => {
+      if (vars.length >= 40) return;
+      const k = cleanKeyTb(v.de, v.ans);
+      if (!seenTb.has(k)) { seenTb.add(k); vars.push(v); }
+    };
+    (MISSING_VERB_QUESTIONS.ideal[l] || []).forEach(x => addVarTb({ de: x[0], ans: x[1], dist: x[2], ja: x[3], hint: x[4], exp: x[5] }));
+    rawVars.forEach(addVarTb);
+    EXTRA_BACKUP_BANK.forEach(x => addVarTb({ de: x[0], ans: x[1], dist: x[2], ja: x[3], hint: x[4], exp: x[5] }));
     vars.forEach((v, idx) => {
       pool.push({
         id: `tb_${l}_var_${idx + 1}`,
@@ -2142,7 +2412,22 @@ function buildKisoPool() {
         de: s[0], ans: s[1], dist: s[2], ja: s[3], hint: s[4], exp: s[5]
       });
     });
-    const vars = genKisoVariations(l);
+    const rawVars = genKisoVariations(l);
+    const cleanKeyK = (deStr, ans) => {
+      const parts = ans.split(/\s*\.\.\.\s*/);
+      let idx = 0;
+      return deStr.replace(/___/g, () => parts[idx++] || parts[0]).replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase().replace(/[„"”'.,?!:;—–]/g, " ").replace(/\s+/g, " ").trim();
+    };
+    const seenK = new Set(seeds.map(s => cleanKeyK(s[0], s[1])));
+    const vars = [];
+    const addVarK = (v) => {
+      if (vars.length >= 40) return;
+      const k = cleanKeyK(v.de, v.ans);
+      if (!seenK.has(k)) { seenK.add(k); vars.push(v); }
+    };
+    (MISSING_VERB_QUESTIONS.kiso[l] || []).forEach(x => addVarK({ de: x[0], ans: x[1], dist: x[2], ja: x[3], hint: x[4], exp: x[5] }));
+    rawVars.forEach(addVarK);
+    EXTRA_BACKUP_BANK.forEach(x => addVarK({ de: x[0], ans: x[1], dist: x[2], ja: x[3], hint: x[4], exp: x[5] }));
     vars.forEach((v, idx) => {
       pool.push({
         id: `kiso_${l}_var_${idx + 1}`,
