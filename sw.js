@@ -1,4 +1,4 @@
-const CACHE_NAME = "german-drill-pwa-v32";
+const CACHE_NAME = "german-drill-pwa-v34";
 const ASSETS = [
   "./",
   "./index.html",
