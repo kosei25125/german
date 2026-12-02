@@ -682,7 +682,12 @@
     padding: 8px 12px;
     font-size: 0.82rem;
   }
-  .dash-lesson-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
+  .dash-lesson-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+  .dash-mode-rows { display: flex; flex-direction: column; gap: 5px; }
+  .dash-mode-row { display: grid; grid-template-columns: 64px 1fr 78px; align-items: center; gap: 8px; font-size: 0.76rem; }
+  .dash-mode-lbl { color: var(--muted); font-weight: 700; }
+  .dash-mode-val { text-align: right; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+  .dash-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
 
   @media (max-width: 640px) {
     header { flex-wrap: nowrap; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; gap: 8px; }
@@ -4443,7 +4448,19 @@ function getVocabPool() {
 function pickNextCandidate(source) {
   if (source.length <= 1) return source[0];
   const sentOf = q => normalizeGermanText(getCleanGermanSentence(q), false);
-  const stemOf = q => (q.ja || "").replace(/^(A:|B:)\s*/g, "").replace(/[A-Za-zÄÖÜäöüß]+/g, "_").slice(0, 14);
+  const stemOf = q => (q.ja || "")
+    .replace(/^(A:|B:)\s*/g, "")
+    .replace(/^(私は|君は|彼は|彼女は|私たちは|君たちは|あなたは|彼らは)/, "")
+    .replace(/[A-Za-zÄÖÜäöüß]+/g, "_")
+    .slice(0, 14);
+  const verbOf = q => {
+    const m = (q.de || "").match(/\(([^)]+)\)\s*$/);
+    if (m) {
+      const inner = m[1].split(/[\/\s]+/)[0].toLowerCase();
+      if (/^[a-zäöüß]{2,}$/.test(inner)) return inner;
+    }
+    return normalizeAns(q.ans || "").split(" ")[0] || q.id;
+  };
 
   const recentWindow = Math.min(20, Math.max(1, source.length - 1));
   const recentIds = new Set(questionHistory.slice(-recentWindow).map(q => q.id));
@@ -4457,8 +4474,14 @@ function pickNextCandidate(source) {
   const diffSentPool = pool.filter(q => !recentSents.has(sentOf(q)));
   if (diffSentPool.length > 0) pool = diffSentPool;
 
-  const uniqueStemCount = new Set(source.map(stemOf)).size;
-  const stemWindow = Math.min(8, Math.max(1, uniqueStemCount - 1));
+  const uniqueVerbCount = new Set(pool.map(verbOf)).size;
+  const verbWindow = Math.min(4, Math.max(1, uniqueVerbCount - 1));
+  const recentVerbs = new Set(questionHistory.slice(-verbWindow).map(verbOf));
+  const diffVerbPool = pool.filter(q => !recentVerbs.has(verbOf(q)));
+  if (diffVerbPool.length > 0) pool = diffVerbPool;
+
+  const uniqueStemCount = new Set(pool.map(stemOf)).size;
+  const stemWindow = Math.min(5, Math.max(1, uniqueStemCount - 1));
   const recentStems = new Set(questionHistory.slice(-stemWindow).map(stemOf));
   const diversePool = pool.filter(q => !recentStems.has(stemOf(q)));
   const finalPool = diversePool.length > 0 ? diversePool : pool;
@@ -5154,11 +5177,13 @@ function closeModal(id) { document.getElementById(id).classList.remove("show"); 
 // --- 学習ダッシュボード ---
 function openDashboard() {
   const acc = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+  const totalSolvedAll = solvedIds.size + reorderSolvedIds.size + translateSolvedIds.size;
+  const totalWrongAll = wrongIds.size + reorderWrongIds.size + translateWrongIds.size;
   document.getElementById("dashSummary").innerHTML = `
-    <div class="dash-stat"><div class="dash-val">${solvedIds.size}</div><div class="dash-lbl">クリア済み問題</div></div>
+    <div class="dash-stat"><div class="dash-val">${totalSolvedAll}</div><div class="dash-lbl">クリア済み延べ数</div><div class="dash-sub">練習 ${solvedIds.size} / 並替 ${reorderSolvedIds.size} / 訳 ${translateSolvedIds.size}</div></div>
     <div class="dash-stat"><div class="dash-val">${acc}%</div><div class="dash-lbl">通算正答率 (${stats.correct}/${stats.total})</div></div>
     <div class="dash-stat"><div class="dash-val" style="color:var(--tb);">${stats.bestStreak || 0}</div><div class="dash-lbl">最高連続正解</div></div>
-    <div class="dash-stat"><div class="dash-val" style="color:var(--danger);">${wrongIds.size}</div><div class="dash-lbl">苦手復習リスト</div></div>
+    <div class="dash-stat"><div class="dash-val" style="color:var(--danger);">${totalWrongAll}</div><div class="dash-lbl">苦手復習リスト</div><div class="dash-sub">練習 ${wrongIds.size} / 並替 ${reorderWrongIds.size} / 訳 ${translateWrongIds.size}</div></div>
   `;
 
   const titles = getBookTitles();
@@ -5170,16 +5195,37 @@ function openDashboard() {
   list.innerHTML = "";
   for (let l = 1; l <= titles.length; l++) {
     const lQs = bookQs.filter(q => q.lessonIdx === l);
-    const cleared = lQs.filter(q => solvedIds.has(q.id)).length;
-    const pct = lQs.length > 0 ? Math.round((cleared / lQs.length) * 100) : 0;
+    const tot = lQs.length;
+    const cDrill = lQs.filter(q => solvedIds.has(q.id)).length;
+    const cReorder = lQs.filter(q => reorderSolvedIds.has(q.id)).length;
+    const cTrans = lQs.filter(q => translateSolvedIds.has(q.id)).length;
+    const pDrill = tot > 0 ? Math.round((cDrill / tot) * 100) : 0;
+    const pReorder = tot > 0 ? Math.round((cReorder / tot) * 100) : 0;
+    const pTrans = tot > 0 ? Math.round((cTrans / tot) * 100) : 0;
     const item = document.createElement("div");
     item.className = "dash-lesson";
     item.innerHTML = `
       <div class="dash-lesson-top">
         <span>Lektion ${l}</span>
-        <span>${cleared} / ${lQs.length} (${pct}%)</span>
+        <span style="font-size:0.75rem; color:var(--muted);">全${tot}問</span>
       </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="dash-mode-rows">
+        <div class="dash-mode-row">
+          <span class="dash-mode-lbl">練習問題</span>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pDrill}%; background:var(--primary);"></div></div>
+          <span class="dash-mode-val">${cDrill}/${tot} (${pDrill}%)</span>
+        </div>
+        <div class="dash-mode-row">
+          <span class="dash-mode-lbl">並び替え</span>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pReorder}%; background:var(--tb);"></div></div>
+          <span class="dash-mode-val">${cReorder}/${tot} (${pReorder}%)</span>
+        </div>
+        <div class="dash-mode-row">
+          <span class="dash-mode-lbl">ドイツ語訳</span>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pTrans}%; background:var(--success);"></div></div>
+          <span class="dash-mode-val">${cTrans}/${tot} (${pTrans}%)</span>
+        </div>
+      </div>
     `;
     list.appendChild(item);
   }
@@ -5188,8 +5234,12 @@ function openDashboard() {
 
 function resetWrong() {
   if (!confirm("苦手復習リストをすべて空にしますか？")) return;
-  getActiveWrongSet().clear();
-  saveActiveProgress();
+  wrongIds.clear();
+  reorderWrongIds.clear();
+  translateWrongIds.clear();
+  localStorage.setItem("de_drill_wrong_v3", "[]");
+  localStorage.setItem("de_reorder_wrong_v1", "[]");
+  localStorage.setItem("de_translate_wrong_v1", "[]");
   renderTabs();
   openDashboard();
 }
