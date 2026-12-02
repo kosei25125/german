@@ -516,6 +516,9 @@
   .feedback.show { display: block; }
   .feedback.ok { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
   .feedback.ng { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
+  .exp-details { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(128,128,128,0.22); display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; line-height: 1.5; }
+  .exp-row { display: flex; gap: 8px; align-items: baseline; }
+  .exp-label { flex-shrink: 0; font-size: 0.74rem; font-weight: 800; padding: 1px 7px; border-radius: 5px; background: rgba(128,128,128,0.16); }
 
   .next-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; flex-wrap: wrap; }
   .shortcut-hint { font-size: 0.78rem; color: var(--muted); }
@@ -1569,10 +1572,10 @@ function buildTextbookPool() {
         ["Ich gehe heute ___ meinem Arzt.", "zu", ["nach","bei","aus"], "私は今日かかりつけの医者のところへ行きます。", "人のもとへ → zu + 3格", "人・施設へ行くときは zu + 3格を使います。"],
         ["Wir wohnen ___ zwei Jahren in Osaka.", "seit", ["vor","für","ab"], "私たちは2年前から大阪に住んでいます。", "過去から現在までの継続 → seit + 3格", "「〜前から（ずっと）」は seit を使います。"],
         ["Das Buch ist ___ meinen Bruder.", "für", ["mit","zu","von"], "その本は兄のためのものです。", "「〜のために」→ für + 4格", "für は4格支配の前置詞です。"],
-        ["Wir gehen ___ den Park.", "durch", ["mit","bei","nach"], "私たちは公園を通って歩きます。", "「〜を通って」→ durch + 4格", "durch は4格支配です。"],
-        ["Er kommt heute ___ seinen Hund.", "ohne", ["mit","aus","bei"], "彼は今日犬を連れずに来ます。", "「〜なしで」→ ohne + 4格", "ohne は4格支配です。"],
-        ["Der Zug fährt ___ sieben Uhr ab.", "um", ["am","im","zu"], "列車は7時に出発します。", "時刻を表す um", "時刻には um を使います。"],
-        ["Wir treffen uns ___ Montag.", "am", ["um","im","zu"], "私たちは月曜日に会います。", "曜日・日付には am (= an dem)", "曜日には am を使います。"],
+        ["Wir gehen ___ den Park.", "durch", ["mit","bei","nach"], "私たちは公園を通って歩きます。", "「〜を通って」→ durch + 4格", "durch は常に4格（対格）を要求する前置詞なので、der Park は den Park になります。"],
+        ["Er kommt heute ___ seinen Hund.", "ohne", ["mit","aus","bei"], "彼は今日犬を連れずに来ます。", "「〜なしで」→ ohne + 4格", "ohne は常に4格（対格）を要求する前置詞なので、sein Hund は seinen Hund になります。"],
+        ["Der Zug fährt ___ sieben Uhr ab.", "um", ["am","im","zu"], "列車は7時に出発します。", "時刻を表す um", "「〜時に」という時刻を表すときは前置詞 um を使います（分離動詞 abfahren の前つづり ab は文末）。"],
+        ["Wir treffen uns ___ Montag.", "am", ["um","im","zu"], "私たちは月曜日に会います。", "曜日・日付には am (= an dem)", "曜日や日付を表すときは an + dem の縮約形 am を使います。"],
         ["___ Sommer fahren wir ans Meer.", "Im", ["Am","Um","Zu"], "夏には海へ行きます。", "季節・月には im (= in dem)", "季節・月には im を使います。"],
         ["Ich weiß, ___ er morgen kommt.", "dass", ["ob","denn","sondern"], "私は彼が明日来ることを知っています。", "「〜ということ」→ dass", "事実の内容を導くのは dass です。"],
         ["Ich frage ihn, ___ er Zeit hat.", "ob", ["dass","weil","denn"], "私は彼に時間があるかどうか尋ねます。", "「〜かどうか」→ ob", "不確実な疑問には ob を使います。"],
@@ -4235,7 +4238,7 @@ function checkAnswer(userAns, clickedBtn = null) {
   }
   const fb = document.getElementById("feedbackBox");
   fb.className = `feedback show ${isCorrect ? "ok" : "ng"}`;
-  fb.innerHTML = `<strong>${isCorrect ? "正解！" : `不正解（正解: ${currentQ.ans}）`}</strong><br>${currentQ.exp}`;
+  fb.innerHTML = `<strong>${isCorrect ? "正解！" : `不正解（正解: ${currentQ.ans}）`}</strong>${buildDetailedExplanation(currentQ, currentMode)}`;
 
   recordExerciseResult(isCorrect);
 }
@@ -4310,8 +4313,68 @@ function submitReorder() {
   renderReorder();
   const fb = document.getElementById("feedbackBox");
   fb.className = `feedback show ${isCorrect ? "ok" : "ng"}`;
-  fb.innerHTML = `<strong>${isCorrect ? `正解！（解答例: ${canonical}）` : `不正解（解答例: ${canonical}）`}</strong><br>${currentQ.exp}`;
+  fb.innerHTML = `<strong>${isCorrect ? `正解！（解答例: ${canonical}）` : `不正解（解答例: ${canonical}）`}</strong>${buildDetailedExplanation(currentQ, "reorder")}`;
   recordExerciseResult(isCorrect);
+}
+
+function analyzeGermanStructure(canonical) {
+  const notes = [];
+  const words = tokenizeForReorder(canonical);
+  if (words.length < 2) return notes;
+
+  const w0 = words[0].toLowerCase();
+  const subConjMatch = canonical.match(/\b(weil|dass|wenn|obwohl|als|da|damit|ob|bevor|nachdem|während|seit|bis)\b/i);
+  const wWords = new Set(["wer","wen","wem","wessen","was","wie","wo","woher","wohin","wann","warum","welche","welcher","welches","welchen","welchem","womit","wofür","worüber"]);
+
+  if (canonical.includes("?")) {
+    if (wWords.has(w0)) {
+      notes.push(`疑問詞「${words[0]}」を文頭に置き、2番目に定動詞「${words[1]}」、その後に主語を続ける補足疑問文です。`);
+    } else {
+      notes.push(`定動詞「${words[0]}」を文頭に置き、直後に主語を続ける決定疑問文（はい／いいえで答える疑問文）です。`);
+    }
+  } else if (subConjMatch) {
+    const conj = subConjMatch[1];
+    if (new RegExp(`^${conj}\\b`, "i").test(canonical.trim())) {
+      notes.push(`「${conj}」が導く副文では定動詞が副文の最後に置かれます。副文が先に来るため、コンマ後の主文は定動詞から始まります。`);
+    } else {
+      notes.push(`主文は定動詞が2番目の語順で、コンマ後の従属接続詞「${conj}」が導く副文では定動詞が文末に置かれます。`);
+    }
+  } else {
+    const aduso = canonical.match(/,\s*(aber|denn|sondern|oder)\b/i);
+    if (aduso) {
+      notes.push(`並列接続詞「${aduso[1]}」は語順の0番目に数えるため、その後の文も「主語＋定動詞（2番目）」の語順になります。`);
+    } else if (!/^(ja|nein|doch|danke|bitte|guten|hallo|tschüss)$/i.test(w0)) {
+      notes.push("平叙文では定動詞を必ず2番目に置きます。主語以外の語句を文頭に置く場合（倒置）は、定動詞の直後に主語が来ます。");
+    }
+  }
+
+  const endParticles = new Set(["auf","an","aus","ein","mit","nach","vor","zu","zurück","fern","weg","ab","los","her","hin","statt","teil","fest","kennen"]);
+  const lastLower = words[words.length - 1].toLowerCase();
+  if (words.length >= 4 && !canonical.includes("?") && !subConjMatch) {
+    if (endParticles.has(lastLower)) {
+      notes.push(`分離前つづり「${words[words.length - 1]}」が文末に置かれ、2番目の定動詞とで文全体を挟む枠構造になっています。`);
+    } else if (/^ge.+[tn]$/.test(lastLower) || /ieren$/.test(lastLower)) {
+      notes.push(`2番目の定動詞（助動詞・話法助動詞）と文末の「${words[words.length - 1]}」で文全体を挟む枠構造（Satzklammer）です。`);
+    }
+  }
+  return notes;
+}
+
+function buildDetailedExplanation(q, mode) {
+  const rows = [];
+  const pointText = q.hint && !q.exp.includes(q.hint) ? `${q.exp}（ポイント: ${q.hint}）` : q.exp;
+  rows.push(`<div class="exp-row"><span class="exp-label">文法</span><span>${pointText}</span></div>`);
+
+  const canonical = getCleanGermanSentence(q);
+  const structNotes = analyzeGermanStructure(canonical);
+  if (structNotes.length > 0 && (mode === "reorder" || mode === "translate" || structNotes.some(n => n.includes("枠構造") || n.includes("副文") || n.includes("疑問")))) {
+    rows.push(`<div class="exp-row"><span class="exp-label">語順</span><span>${structNotes.join(" ")}</span></div>`);
+  }
+
+  if (q.cat === "textbook" && q.lesson) {
+    rows.push(`<div class="exp-row"><span class="exp-label">単元</span><span>${q.lesson}</span></div>`);
+  }
+  return `<div class="exp-details">${rows.join("")}</div>`;
 }
 
 function checkTranslateAnswer(userVal) {
@@ -4322,7 +4385,7 @@ function checkTranslateAnswer(userVal) {
   const isCorrect = isValidGermanSubmission(userVal, canonical, true);
   const fb = document.getElementById("feedbackBox");
   fb.className = `feedback show ${isCorrect ? "ok" : "ng"}`;
-  fb.innerHTML = `<strong>${isCorrect ? `正解！（解答例: ${canonical}）` : `不正解（解答例: ${canonical}）`}</strong><br>${currentQ.exp}`;
+  fb.innerHTML = `<strong>${isCorrect ? `正解！（解答例: ${canonical}）` : `不正解（解答例: ${canonical}）`}</strong>${buildDetailedExplanation(currentQ, "translate")}`;
   recordExerciseResult(isCorrect);
 }
 
