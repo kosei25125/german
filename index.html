@@ -1389,6 +1389,148 @@ const LESSON_SEEDS = {
 };
 
 // 全20課 × 20問の重複なし類題ジェネレータ（多様な文脈・語彙で生成）
+  const EXTRA_BACKUP_BANK = [
+    ["Ich ___ jeden Morgen eine Tasse Kaffee. (trinken)", "trinke", ["trinkst","trinkt","trinken"], "私は毎朝コーヒーを1杯飲みます。", "ich の現在人称変化", "主語が ich なので語尾 -e をつけて trinke になります。"],
+    ["Du ___ heute sehr müde aus. (aussehen)", "siehst", ["sehe","sieht","sehen"], "君は今日とても疲れて見えます。", "分離動詞 aussehen（du）", "aussehen は e→ie の幹母音変化をする分離動詞で、du では siehst ... aus になります。"],
+    ["Wir ___ am Sonntag unsere Großeltern. (besuchen)", "besuchen", ["besucht","besuche","besuchst"], "私たちは日曜日に祖父母を訪ねます。", "wir の現在人称変化", "主語が wir なので不定詞と同形の besuchen になります。"],
+    ["Der Zug ___ pünktlich um neun Uhr ab. (abfahren)", "fährt", ["fahre","fährst","fahren"], "列車は9時ちょうどに出発します。", "分離動詞 abfahren（3人称単数）", "abfahren は a→ä の幹母音変化をするため、er/es では fährt になります。"],
+    ["Ich ___ gestern einen interessanten Film gesehen.", "habe", ["bin","hat","haben"], "私は昨日おもしろい映画を見ました。", "現在完了の助動詞（sehen）", "sehen は目的語をとる他動詞なので、現在完了の助動詞には haben を使います。"],
+    ["Sie ___ letzte Woche nach Salzburg gefahren.", "ist", ["hat","sind","war"], "彼女は先週Salzburgへ旅行しました。", "現在完了の助動詞（fahren）", "fahren のような移動を表す自動詞は sein で現在完了を作ります。"],
+    ["Kannst du ___ bitte das Salz reichen?", "mir", ["mich","ich","mein"], "私に塩を取ってくれますか？", "reichen + 3格（人）+ 4格（物）", "「誰々に〜を渡す」の「誰々」は3格なので ich の3格 mir を使います。"],
+    ["Das neue Museum gefällt ___ sehr gut.", "uns", ["wir","unser","euch"], "私たちはその新しい美術館がとても気に入っています。", "gefallen + 3格", "「〜が気に入る」は gefallen + 3格で表し、wir の3格は uns です。"],
+    ["Ich danke ___ für deine schnelle Hilfe.", "dir", ["dich","du","dein"], "君の素早い助けに感謝します。", "danken + 3格", "danken は常に3格支配なので du の3格 dir を使います。"],
+    ["Wann ___ ihr morgen nach Frankfurt? (fliegen)", "fliegt", ["fliegen","fliegst","fliege"], "君たちは明日いつFrankfurtへ飛びますか？", "ihr の現在人称変化", "主語が ihr なので語幹 flieg + t = fliegt になります。"],
+    ["Ich ___ leider nicht so gut schwimmen. (können)", "kann", ["kannst","könnt","können"], "私は残念ながらあまり上手に泳げません。", "話法助動詞 können（ich）", "können の ich の形は kann です（単数では幹母音が変化）。"],
+    ["Man ___ hier nicht rauchen. (dürfen)", "darf", ["dürft","darfst","dürfen"], "ここではタバコを吸ってはいけません。", "禁止・許可の dürfen（man）", "man は3人称単数扱いなので dürfen の形は darf になります。"],
+    ["Wir ___ heute unbedingt früh aufstehen. (müssen)", "müssen", ["muss","musst","müsst"], "私たちは今日どうしても早く起きなければなりません。", "話法助動詞 müssen（wir）", "主語が wir なので müssen になります。"],
+    ["Er ___ als Kind sehr gern Fußball. (spielen / 過去形)", "spielte", ["spielt","gespielt","spielten"], "彼は子どものころサッカーをするのがとても好きでした。", "弱変化動詞の過去形（er）", "spielen の3人称単数過去形は語幹 + te = spielte です。"],
+    ["Wir ___ am Abend lange im Park. (bleiben / 過去形)", "blieben", ["bleiben","geblieben","blieb"], "私たちは夜遅くまで公園にいました。", "強変化動詞の過去形（wir）", "bleiben の過去基本形は blieb なので wir では blieben になります。"],
+    ["Ich habe keine Zeit, ___ ich viel arbeiten muss.", "weil", ["denn","aber","sondern"], "たくさん働かなければならないので、時間がありません。", "定動詞が文末 → weil", "定動詞 muss が文末に置かれているため従属接続詞 weil を使います。"],
+    ["Es ist schon spät, ___ ich gehe jetzt nach Hause.", "aber", ["weil","dass","ob"], "もう遅いので（しかし）私は今家に帰ります。", "並列接続詞（定動詞2番目）", "定動詞 gehe が主語 ich の直後にあるため並列接続詞 aber を使います。"],
+    ["Er lernt fleißig Deutsch, ___ in Wien zu studieren.", "um", ["ohne","statt","damit"], "彼はWienで学ぶために熱心にドイツ語を勉強しています。", "目的を表す um ... zu", "「〜するために」という目的は um ... zu + 不定詞で表します。"],
+    ["___ ich Zeit hätte, würde ich dich besuchen.", "Wenn", ["Weil","Dass","Ob"], "もし時間があれば、君を訪ねるのですが。", "条件・仮定の接続詞 wenn", "「もし〜なら」という仮定条件は wenn で表します。"],
+    ["Das ist die Stadt, in ___ ich geboren bin.", "der", ["die","das","dem"], "ここは私が生まれた街です。", "関係代名詞（女性・3格）", "die Stadt を受ける女性単数3格（in + 静的位置）の関係代名詞は der です。"],
+    ["Der Mann, ___ dort steht, ist mein Lehrer.", "der", ["den","dem","die"], "あそこに立っている男性は私の先生です。", "関係代名詞（男性・1格）", "der Mann を受け、関係文の中で主語になるため男性1格 der です。"],
+    ["Ich kaufe heute ___ frisches Brot beim Bäcker.", "ein", ["eine","einen","einem"], "私は今日パン屋で新鮮なパンを1つ買います。", "中性名詞・不定冠詞4格", "das Brot は中性名詞なので4格の不定冠詞は ein です。"],
+    ["Wir warten schon zehn Minuten ___ den Bus.", "auf", ["für","über","mit"], "私たちはもう10分間バスを待っています。", "warten auf + 4格", "「〜を待つ」は warten auf + 4格の決まった組み合わせです。"],
+    ["Sie interessiert sich sehr ___ klassische Musik.", "für", ["auf","über","an"], "彼女はクラシック音楽にとても興味があります。", "sich interessieren für + 4格", "「〜に興味がある」は sich interessieren für + 4格です。"],
+    ["Ich freue mich schon ___ die Sommerferien.", "auf", ["über","für","an"], "私はもう夏休みを心待ちにしています。", "未来への楽しみ sich freuen auf", "これから来ることを楽しみにするときは sich freuen auf + 4格です。"],
+    ["Dieser Wein schmeckt ___ als der andere.", "besser", ["gut","am besten","mehr gut"], "このワインはもう一方のものよりおいしいです。", "gut の比較級", "gut の比較級は不規則で besser になります。"],
+    ["Im August ist es in Osaka ___ heißesten.", "am", ["im","um","zu"], "8月は大阪で一番暑いです。", "副詞・述語の最上級 am ...-sten", "述語として最上級を使うときは am + 形容詞語幹 + -(e)sten にします。"],
+    ["Dieses Haus ___ vor hundert Jahren gebaut. (werden / 受動態過去)", "wurde", ["wird","ist","war"], "この家は100年前に建てられました。", "動作受動の過去形 wurde", "過去の動作受動は wurde + 過去分詞で表します。"],
+    ["Der Brief ___ gerade von meiner Kollegin geschrieben. (werden / 受動態)", "wird", ["wurde","ist","hat"], "その手紙は今、私の同僚によって書かれています。", "現在受動態 wird + 過去分詞", "現在の動作受動は werden の現在形 wird + 過去分詞です。"],
+    ["Er sagte, er ___ morgen keine Zeit. (haben / 接続法第1式)", "habe", ["hat","hätte","haben"], "彼は明日時間がないと言いました。", "間接話法の接続法第1式", "er に対する haben の接続法第1式は habe です。"],
+    ["Ich ___ gern eine Tasse grünen Tee. (möchten)", "möchte", ["mag","will","kann"], "私は緑茶を1杯いただきたいです。", "丁寧な願望 möchte", "飲食の注文など丁寧な希望には möchte を使います。"],
+    ["Seit zwei Monaten ___ ich regelmäßig ins Fitnessstudio. (gehen)", "gehe", ["ging","gehst","geht"], "2か月前から私は定期的にジムに通っています。", "seit + 現在形（継続）", "過去から現在までの継続は seit + 現在形で表します。"],
+    ["Nach dem Essen ___ wir einen kleinen Spaziergang. (machen)", "machen", ["macht","mache","machst"], "食事のあと、私たちは少し散歩をします。", "倒置（Nach dem Essen が1番目）", "主語が wir なので定動詞は machen になります。"],
+    ["In meinem Zimmer ___ ein großer Schreibtisch. (stehen)", "steht", ["stehen","stehe","stehst"], "私の部屋には大きな机が1つあります。", "倒置・単数主語", "主語が ein großer Schreibtisch（単数）なので steht になります。"],
+    ["Hast du schon einmal ___ Deutschland gereist? — Nein, noch nie. (完了の方向前置詞)", "nach", ["in","aus","zu"], "君は今までにドイツへ旅行したことがありますか？ — いいえ、一度もありません。", "冠詞なし国名への方向 → nach", "冠詞のつかない国名・都市名へ行くときは nach を使います。"],
+    ["Am Wochenende ___ ich gern lange aus. (ausschlafen)", "schlafe", ["schläft","schläfst","schlafen"], "週末には私はゆっくり寝坊するのが好きです。", "分離動詞 ausschlafen（ich）", "ich では幹母音変化せず schlafe ... aus になります。"],
+    ["Vergiss bitte ___ deinen Regenschirm! (否定)", "nicht", ["kein","keine","nichts"], "どうか傘を忘れないでね！", "定冠詞・所有冠詞つきの名詞の否定 → nicht", "deinen Regenschirm のような特定の名詞を否定するときは nicht を使います。"],
+    ["Ich habe heute leider ___ Bargeld dabei. (否定冠詞)", "kein", ["nicht","keine","keinen"], "私は今日残念ながら現金を持っていません。", "無冠詞中性名詞の否定 → kein", "das Bargeld（無冠詞）を否定するときは中性4格の kein を使います。"],
+    ["Wie lange ___ die Fahrt mit dem ICE? (dauern)", "dauert", ["dauern","dauerst","daure"], "ICEでの移動はどのくらい時間がかかりますか？", "3人称単数 die Fahrt", "主語が die Fahrt（女性単数）なので dauert になります。"],
+    ["Er hat mir versprochen, pünktlich ___ kommen.", "zu", ["um","ohne","für"], "彼は私に時間通りに来ると約束しました。", "zu 不定詞句", "versprechen などの後ろに動詞を続けるときは zu + 不定詞を使います。"]
+  ];
+
+  function generateDistinctSeedVariations(seedList, targetCount = 40) {
+    const cleanFull = (deStr, ans) => {
+      const parts = ans.split(/\s*\.\.\.\s*/);
+      let idx = 0;
+      const full = deStr.replace(/___/g, () => parts[idx++] || parts[0]).replace(/\s*\([^)]*\)\s*$/, "").trim();
+      return full.toLowerCase().replace(/[„"”'.,?!:;—–]/g, " ").replace(/\s+/g, " ").trim();
+    };
+    const used = new Set(seedList.map(b => cleanFull(b[0], b[1])));
+    const out = [];
+
+    const swapGroups = [
+      { de: ["Berlin", "München", "Hamburg", "Wien", "Köln", "Frankfurt", "Zürich", "Dresden", "Leipzig", "Bonn", "Salzburg", "Mainz"], ja: ["Berlin", "München", "Hamburg", "Wien", "Köln", "Frankfurt", "Zürich", "Dresden", "Leipzig", "Bonn", "Salzburg", "Mainz"] },
+      { de: ["Kaffee", "Tee", "Saft", "Wein"], ja: ["コーヒー", "紅茶", "ジュース", "ワイン"] },
+      { de: ["ein Buch", "ein Heft", "ein Wörterbuch"], ja: ["本", "ノート", "辞書"] },
+      { de: ["eine Zeitung", "eine Zeitschrift"], ja: ["新聞", "雑誌"] },
+      { de: ["am Freitag", "am Montag", "am Mittwoch", "am Samstag", "am Sonntag"], ja: ["金曜日に", "月曜日に", "水曜日に", "土曜日に", "日曜日に"] },
+      { de: ["im Sommer", "im Winter", "im Frühling", "im Herbst"], ja: ["夏に", "冬に", "春に", "秋に"] },
+      { de: ["mit dem Zug", "mit dem Bus", "mit dem Auto", "mit dem Taxi"], ja: ["電車で", "バスで", "車で", "タクシーで"] },
+      { de: ["heute", "jetzt", "oft", "immer", "manchmal"], ja: ["今日", "今", "よく", "いつも", "ときどき"], noPast: true },
+      { de: ["gestern", "vorgestern", "letzte Woche"], ja: ["昨日", "おととい", "先週"] },
+      { de: ["morgen", "übermorgen", "nächste Woche"], ja: ["明日", "あさって", "来週"] },
+      { de: ["sehr gut", "wirklich gut", "ganz gut", "ziemlich gut"], ja: ["とても上手に", "本当に上手に", "かなり上手に", "なかなか上手に"] },
+      { de: ["Japan", "Deutschland", "Österreich", "Spanien", "Italien", "Frankreich"], ja: ["日本", "ドイツ", "オーストリア", "スペイン", "イタリア", "フランス"] }
+    ];
+    const maleNames = ["Lukas", "Jonas", "Tim", "Paul", "Peter", "Martin", "Thomas", "Jens", "Stefan", "Felix"];
+    const femaleNames = ["Mia", "Lea", "Anna", "Laura", "Katrin", "Maria", "Julia", "Hanna", "Lisa", "Sophie"];
+
+    const applySwap = (de, ja, fromDe, toDe, fromJa, toJa) => {
+      const reDe = new RegExp(`\\b${fromDe.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+      if (!reDe.test(de)) return null;
+      if (fromJa && !ja.includes(fromJa)) return null;
+      return [de.replace(reDe, toDe), fromJa ? ja.replace(fromJa, toJa) : ja];
+    };
+
+    const candidates = [];
+    seedList.forEach(base => {
+      let perSeed = [[base[0], base[3]]];
+      // 1. Male/female name swaps
+      const nextLevel = [];
+      perSeed.forEach(([d, j]) => {
+        if (/^Er /.test(d) && j.startsWith("彼は") && !/\b(seine|seinem|seinen|seiner|seines|ihm|ihn)\b/i.test(d)) {
+          maleNames.forEach(nm => nextLevel.push([d.replace(/^Er /, nm + " "), j.replace("彼は", nm + "は")]));
+        }
+        if (/^Sie /.test(d) && j.startsWith("彼女は") && !/\b(ihre|ihrem|ihren|ihrer|ihres|ihr)\b/i.test(d)) {
+          femaleNames.forEach(nm => nextLevel.push([d.replace(/^Sie /, nm + " "), j.replace("彼女は", nm + "は")]));
+        }
+        ["Peter", "Karl", "Hans", "Paul", "Martin", "Thomas", "Jens", "Alex", "Klaus", "Gerd"].forEach(origM => {
+          if (new RegExp(`\\b${origM}\\b`).test(d) && j.includes(origM)) {
+            maleNames.forEach(nm => { if (nm !== origM) nextLevel.push([d.replace(new RegExp(`\\b${origM}\\b`), nm), j.split(origM).join(nm)]); });
+          }
+        });
+        ["Anna", "Maria", "Eva", "Katrin", "Laura", "Julia", "Hanna", "Claudia", "Helga", "Veronika", "Christine", "Michaela"].forEach(origF => {
+          if (new RegExp(`\\b${origF}\\b`).test(d) && j.includes(origF)) {
+            femaleNames.forEach(nm => { if (nm !== origF) nextLevel.push([d.replace(new RegExp(`\\b${origF}\\b`), nm), j.split(origF).join(nm)]); });
+          }
+        });
+      });
+      perSeed = [...perSeed, ...nextLevel];
+
+      // 2. Apply swapGroups
+      swapGroups.forEach(grp => {
+        const added = [];
+        perSeed.slice(0, 12).forEach(([d, j]) => {
+          if (grp.noPast && /\b(gestern|war|hatte|wurde|ge.+[tn])\b/i.test(d)) return;
+          for (let a = 0; a < grp.de.length; a++) {
+            if (!new RegExp(`\\b${grp.de[a].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(d)) continue;
+            for (let b = 0; b < grp.de.length; b++) {
+              if (a === b) continue;
+              const res = applySwap(d, j, grp.de[a], grp.de[b], grp.ja[a], grp.ja[b]);
+              if (res) added.push(res);
+            }
+          }
+        });
+        perSeed = [...perSeed, ...added];
+      });
+
+      perSeed.forEach(([d, j]) => candidates.push({ base, de: d, ja: j }));
+    });
+
+    // Round-robin pick from candidates to keep lesson variety balanced
+    for (const c of candidates) {
+      if (out.length >= targetCount) break;
+      const key = cleanFull(c.de, c.base[1]);
+      if (used.has(key)) continue;
+      used.add(key);
+      out.push({ de: c.de, ans: c.base[1], dist: c.base[2], ja: c.ja, hint: c.base[4], exp: c.base[5] });
+    }
+
+    // Top up to 40 from EXTRA_BACKUP_BANK if needed (never duplicating)
+    for (const bk of EXTRA_BACKUP_BANK) {
+      if (out.length >= targetCount) break;
+      const key = cleanFull(bk[0], bk[1]);
+      if (used.has(key)) continue;
+      used.add(key);
+      out.push({ de: bk[0], ans: bk[1], dist: bk[2], ja: bk[3], hint: bk[4], exp: bk[5] });
+    }
+    return out;
+  }
+
 function buildTextbookPool() {
   const pool = [];
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1402,7 +1544,7 @@ function buildTextbookPool() {
     { de: "Sie", ja: "あなた", idx: 5 }
   ];
 
-  // 各課20問のユニークな問題パターンを生成
+  // 各課40問のユニークな問題パターンを生成
   function genVariations(l) {
     const out = [];
     if (l === 1) {
@@ -1436,8 +1578,8 @@ function buildTextbookPool() {
         { inf: "trinken", forms: ["trinke","trinkst","trinkt","trinken","trinkt","trinken"], tail: "gern Kaffee", ja: "よくコーヒーを飲む" }
       ];
       for (let i = 0; i < 40; i++) {
-        const v = items[i % items.length];
-        const s = subjects[(i + Math.floor(i/6)) % subjects.length];
+        const v = items[Math.floor(i / 7) % items.length];
+        const s = subjects[i % subjects.length];
         const ans = v.forms[s.idx];
         const dist = [...new Set(v.forms.filter(f => f !== ans))].slice(0, 3);
         out.push({
@@ -1514,11 +1656,17 @@ function buildTextbookPool() {
         { de: (p)=>(p[0]==="ich"||p[0]==="wir") ? "Er sieht ___ jeden Tag." : "Ich sehe ___ jeden Tag.", ja: (p)=>(p[0]==="ich"||p[0]==="wir") ? `彼は毎日${p[3]}を見かけます。` : `私は毎日${p[3]}を見かけます。`, k: 2, exp: "sehen + 4格" },
         { de: ()=>"Das Geschenk gefällt ___ sehr.", ja: (p)=>`${p[3]}はそのプレゼントをとても気に入っています。`, k: 1, exp: "gefallen + 3格" },
         { de: (p)=>(p[0]==="ich"||p[0]==="wir") ? "Sie danken ___ herzlich." : "Wir danken ___ herzlich.", ja: (p)=>(p[0]==="ich"||p[0]==="wir") ? `彼らは${p[3]}に心から感謝します。` : `私たちは${p[3]}に心から感謝します。`, k: 1, exp: "danken + 3格" },
-        { de: (p)=>(p[0]==="er") ? "Sie besucht ___ am Wochenende." : "Er besucht ___ am Wochenende.", ja: (p)=>(p[0]==="er") ? `彼女は週末に${p[3]}を訪ねます。` : `彼は週末に${p[3]}を訪ねます。`, k: 2, exp: "besuchen + 4格" }
+        { de: (p)=>(p[0]==="er") ? "Sie besucht ___ am Wochenende." : "Er besucht ___ am Wochenende.", ja: (p)=>(p[0]==="er") ? `彼女は週末に${p[3]}を訪ねます。` : `彼は週末に${p[3]}を訪ねます。`, k: 2, exp: "besuchen + 4格" },
+        { de: (p)=>(p[0]==="ich"||p[0]==="wir") ? "Er fragt ___ morgen." : "Wir fragen ___ morgen.", ja: (p)=>(p[0]==="ich"||p[0]==="wir") ? `彼は明日${p[3]}に尋ねます。` : `私たちは明日${p[3]}に尋ねます。`, k: 2, exp: "fragen + 4格" },
+        { de: (p)=>(p[0]==="ich"||p[0]==="wir") ? "Sie antwortet ___ sofort." : "Ich antworte ___ sofort.", ja: (p)=>(p[0]==="ich"||p[0]==="wir") ? `彼女はすぐに${p[3]}に返事をします。` : `私はすぐに${p[3]}に返事をします。`, k: 1, exp: "antworten + 3格" }
       ];
-      for (let i = 0; i < 40; i++) {
+      const seenL5 = new Set();
+      for (let i = 0; out.length < 40 && i < 64; i++) {
         const p = pairs[i % pairs.length];
         const v = verbs3[Math.floor(i / 8) % verbs3.length];
+        const sentKey = v.de(p).replace("___", p[v.k]).toLowerCase();
+        if (seenL5.has(sentKey)) continue;
+        seenL5.add(sentKey);
         const ans = p[v.k];
         const allP = ["mir","mich","dir","dich","ihm","ihn","ihr","sie","uns","euch","ihnen","Ihnen"];
         const dist = allP.filter(x => x !== ans).slice(0, 3);
@@ -1538,8 +1686,8 @@ function buildTextbookPool() {
         { inf: "anfangen", pre: "an", stems: ["fange","fängst","fängt","fangen","fangt","fangen"], ctx: "um neun Uhr", ja: "9時に始める" }
       ];
       for (let i = 0; i < 40; i++) {
-        const v = sep[i % sep.length];
-        const s = subjects[(i + Math.floor(i/6)) % subjects.length];
+        const v = sep[Math.floor(i / 7) % sep.length];
+        const s = subjects[i % subjects.length];
         const stem = v.stems[s.idx];
         const ans = `${stem} ... ${v.pre}`;
         const otherStems = [...new Set(v.stems.filter(st => st !== stem))].map(st => `${st} ... ${v.pre}`);
@@ -1571,46 +1719,34 @@ function buildTextbookPool() {
         ["Ich frage ihn, ___ er Zeit hat.", "ob", ["dass","weil","denn"], "私は彼に時間があるかどうか尋ねます。", "「〜かどうか」→ ob", "不確実な疑問には ob を使います。"],
         ["Sie wohnt ___ ihrer Tante.", "bei", ["mit","nach","von"], "彼女は叔母の家に住んでいます。", "「〜のところに」→ bei + 3格", "人・場所のもとでの滞在は bei + 3格です。"],
         ["Ich habe das ___ meinem Freund gehört.", "von", ["aus","bei","mit"], "私はそれを友人から聞きました。", "人からの情報・起点 → von + 3格", "人から聞く・もらうときは von を使います。"],
-        ["Alle kommen ___ Paul.", "außer", ["ohne","gegen","für"], "パウル以外はみんな来ます。", "「〜以外に」→ außer + 3格", "außer は3格支配の前置詞です。"]
+        ["Alle kommen ___ Paul.", "außer", ["ohne","gegen","für"], "パウル以外はみんな来ます。", "「〜以外に」→ außer + 3格", "außer は3格支配の前置詞です。"],
+        ["Wir fahren ___ das Feld.", "durch", ["mit","bei","nach"], "私たちは野原を通って車で走ります。", "「〜を通って」→ durch + 4格", "durch は常に4格支配の前置詞です。"],
+        ["Er geht ___ seinen Bruder ins Kino.", "ohne", ["mit","bei","zu"], "彼は兄を連れずに映画館へ行きます。", "「〜なしで」→ ohne + 4格", "ohne は常に4格支配の前置詞です。"],
+        ["Der Film beginnt ___ acht Uhr.", "um", ["am","im","zu"], "映画は8時に始まります。", "時刻を表す um", "時刻には前置詞 um を使います。"],
+        ["Wir haben ___ Dienstag Unterricht.", "am", ["um","im","zu"], "私たちは火曜日に授業があります。", "曜日には am (= an dem)", "曜日には an + dem の縮約形 am を使います。"],
+        ["___ Winter schneit es hier oft.", "Im", ["Am","Um","Zu"], "冬にはここでよく雪が降ります。", "季節には im (= in dem)", "季節や月には in + dem の縮約形 im を使います。"],
+        ["Ich bleibe im Bett, ___ ich krank bin.", "weil", ["denn","aber","oder"], "病気なので私はベッドにいます。", "定動詞が文末 → weil", "定動詞 bin が文末にあるため従属接続詞 weil を使います。"],
+        ["Wir gehen spazieren, ___ das Wetter ist schön.", "denn", ["weil","dass","ob"], "散歩に行こう、だって天気がいいからね。", "定動詞が2番目 → denn", "定動詞 ist が2番目にあるため並列接続詞 denn を使います。"],
+        ["Das ist nicht mein Handy, ___ dein Handy.", "sondern", ["aber","denn","weil"], "それは私の携帯ではなく、君の携帯です。", "否定を訂正する sondern", "「〜ではなく〜」と訂正するときは sondern を使います。"],
+        ["Ich möchte kommen, ___ ich habe keine Zeit.", "aber", ["sondern","weil","dass"], "行きたいのですが、時間がありません。", "逆接の aber", "2つの文を逆接でつなぐ並列接続詞は aber です。"],
+        ["Sie fliegt ___ dem Flugzeug nach Berlin.", "mit", ["nach","aus","bei"], "彼女は飛行機でベルリンへ行きます。", "交通手段 mit + 3格", "交通手段には mit + 3格を使います。"],
+        ["Nach ___ Unterricht gehen wir ins Café.", "dem", ["der","den","das"], "授業のあと、私たちはカフェへ行きます。", "nach + 男性単数3格", "der Unterricht の3格は dem Unterricht です。"],
+        ["Wir kommen gerade ___ dem Kino.", "aus", ["von","mit","nach"], "私たちはちょうど映画館から出てきたところです。", "建物の中から外へ → aus", "建物の中から出るときは aus + 3格を使います。"],
+        ["Er geht jetzt ___ seiner Freundin.", "zu", ["nach","bei","aus"], "彼は今ガールフレンドのところへ行きます。", "人のもとへ → zu + 3格", "人のもとへ行くときは zu + 3格を使います。"],
+        ["Ich lerne ___ einem Jahr Deutsch.", "seit", ["vor","für","ab"], "私は1年前からドイツ語を学んでいます。", "継続を表す seit + 3格", "過去から現在までの継続には seit + 3格を使います。"],
+        ["Dieses Geschenk ist ___ meine Mutter.", "für", ["mit","zu","von"], "このプレゼントは私の母のためのものです。", "「〜のために」→ für + 4格", "für は常に4格支配の前置詞です。"],
+        ["Ich glaube, ___ er recht hat.", "dass", ["ob","denn","sondern"], "私は彼が正しいと思います。", "「〜ということ」→ dass", "思考や発言の内容を導く接続詞は dass です。"],
+        ["Weißt du, ___ der Zug pünktlich kommt?", "ob", ["dass","weil","denn"], "列車が時間通りに来るかどうか知っていますか？", "「〜かどうか」→ ob", "不確実な疑問を表す間接疑問文には ob を使います。"],
+        ["Er wohnt noch ___ seinen Eltern.", "bei", ["mit","nach","von"], "彼はまだ両親の家に住んでいます。", "「〜のところに」→ bei + 3格", "人のもとでの滞在には bei + 3格を使います。"],
+        ["Ich habe eine Mail ___ meiner Schwester bekommen.", "von", ["aus","bei","mit"], "私は妹からメールを受け取りました。", "人からの起点 → von + 3格", "人から受け取る・聞くときは von + 3格を使います。"],
+        ["Niemand war da ___ mir.", "außer", ["ohne","gegen","für"], "私以外は誰もそこにいませんでした。", "「〜以外に」→ außer + 3格", "außer は3格支配の前置詞です。"]
       ];
       for (let i = 0; i < 40; i++) {
         const x = items[i % items.length];
         out.push({ de: x[0], ans: x[1], dist: x[2], ja: x[3], hint: x[4], exp: x[5] });
       }
     } else {
-      const seedList = LESSON_SEEDS[l];
-      const maleNames = ["Lukas", "Jonas", "Tim", "Paul"];
-      const femaleNames = ["Mia", "Lea", "Anna", "Laura"];
-      const places = ["Berlin", "München", "Hamburg", "Wien", "Köln", "Frankfurt"];
-      for (let i = 0; i < 40; i++) {
-        const base = seedList[i % seedList.length];
-        const round = Math.floor(i / 10);
-        let de = base[0];
-        let ja = base[3];
-        if (round >= 1) {
-          const mNm = maleNames[(i + round) % maleNames.length];
-          const fNm = femaleNames[(i + round) % femaleNames.length];
-          const pl = places[(i + round) % places.length];
-          if (/^Er /.test(de) && ja.startsWith("彼は") && !/\b(seine|seinem|seinen|seiner|seines|ihm|ihn)\b/i.test(de)) {
-            de = de.replace(/^Er /, mNm + " ");
-            ja = ja.replace("彼は", mNm + "は");
-          } else if (/^Sie /.test(de) && ja.startsWith("彼女は") && !/\b(ihre|ihrem|ihren|ihrer|ihres|ihr)\b/i.test(de)) {
-            de = de.replace(/^Sie /, fNm + " ");
-            ja = ja.replace("彼女は", fNm + "は");
-          } else if (de.includes("Berlin") && ja.includes("ベルリン")) {
-            de = de.replace("Berlin", pl);
-            ja = ja.replace("ベルリン", pl);
-          } else if (de.includes("München") && ja.includes("ミュンヘン")) {
-            de = de.replace("München", pl);
-            ja = ja.replace("ミュンヘン", pl);
-          }
-        }
-        out.push({
-          de, ans: base[1], dist: base[2], ja,
-          hint: base[4],
-          exp: base[5]
-        });
-      }
+      return generateDistinctSeedVariations(LESSON_SEEDS[l], 40);
     }
     return out;
   }
@@ -1931,14 +2067,20 @@ function buildKisoPool() {
         { nom: "die Tasche", dat: "der", acc: "die", ja: "かばん" },
         { nom: "die Lampe", dat: "der", acc: "die", ja: "ランプ" },
         { nom: "das Handy", dat: "dem", acc: "das", ja: "携帯電話" },
-        { nom: "das Buch", dat: "dem", acc: "das", ja: "本" }
+        { nom: "das Buch", dat: "dem", acc: "das", ja: "本" },
+        { nom: "der Tisch", dat: "dem", acc: "den", ja: "机" },
+        { nom: "der Stuhl", dat: "dem", acc: "den", ja: "いす" },
+        { nom: "die Jacke", dat: "der", acc: "die", ja: "ジャケット" }
       ];
       const personNouns = [
         { nom: "der Freund", dat: "dem", acc: "den", ja: "友人" },
         { nom: "die Lehrerin", dat: "der", acc: "die", ja: "女性の先生" },
         { nom: "das Kind", dat: "dem", acc: "das", ja: "子ども" },
         { nom: "der Arzt", dat: "dem", acc: "den", ja: "医者" },
-        { nom: "die Freundin", dat: "der", acc: "die", ja: "女友達" }
+        { nom: "die Freundin", dat: "der", acc: "die", ja: "女友達" },
+        { nom: "der Bruder", dat: "dem", acc: "den", ja: "兄" },
+        { nom: "die Schwester", dat: "der", acc: "die", ja: "姉" },
+        { nom: "die Kollegin", dat: "der", acc: "die", ja: "女性の同僚" }
       ];
       const frames = [
         { k: "acc", pool: thingNouns, de: (n)=>`Ich kaufe ___ ${n.nom.split(' ')[1]} heute.`, ja: (n)=>`私は今日その${n.ja}を買います。`, h: "kaufen + 4格" },
@@ -1980,39 +2122,7 @@ function buildKisoPool() {
         });
       }
     } else {
-      const seedList = KISO_SEEDS[l];
-      const maleNames = ["Peter", "Jens", "Thomas", "Martin", "Jonas"];
-      const femaleNames = ["Katrin", "Maria", "Anna", "Laura", "Julia"];
-      const places = ["Berlin", "Köln", "Hamburg", "München", "Dresden", "Leipzig"];
-      for (let i = 0; i < 40; i++) {
-        const base = seedList[i % seedList.length];
-        const round = Math.floor(i / 10);
-        let de = base[0];
-        let ja = base[3];
-        if (round >= 1) {
-          const mNm = maleNames[(i + round) % maleNames.length];
-          const fNm = femaleNames[(i + round) % femaleNames.length];
-          const pl = places[(i + round) % places.length];
-          if (/^Er /.test(de) && ja.startsWith("彼は") && !/\b(seine|seinem|seinen|seiner|seines|ihm|ihn)\b/i.test(de)) {
-            de = de.replace(/^Er /, mNm + " ");
-            ja = ja.replace("彼は", mNm + "は");
-          } else if (/^Sie /.test(de) && ja.startsWith("彼女は") && !/\b(ihre|ihrem|ihren|ihrer|ihres|ihr)\b/i.test(de)) {
-            de = de.replace(/^Sie /, fNm + " ");
-            ja = ja.replace("彼女は", fNm + "は");
-          } else if (de.includes("Hamburg") && ja.includes("ハンブルク")) {
-            de = de.replace("Hamburg", pl);
-            ja = ja.replace("ハンブルク", pl);
-          } else if (de.includes("München") && ja.includes("ミュンヘン")) {
-            de = de.replace("München", pl);
-            ja = ja.replace("ミュンヘン", pl);
-          }
-        }
-        out.push({
-          de, ans: base[1], dist: base[2], ja,
-          hint: base[4],
-          exp: base[5]
-        });
-      }
+      return generateDistinctSeedVariations(KISO_SEEDS[l], 40);
     }
     return out;
   }
