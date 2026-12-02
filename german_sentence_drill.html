@@ -178,7 +178,7 @@
   /* Mode Switcher */
   .mode-bar {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
     margin-bottom: 16px;
     background: var(--card);
@@ -466,6 +466,46 @@
   }
   .umlaut-btn:hover { filter: brightness(0.92); }
 
+  /* Reorder Mode */
+  .reorder-area { display: none; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .reorder-area.show { display: flex; }
+  .reorder-answer-box {
+    min-height: 60px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px dashed var(--border-strong);
+    background: var(--card-elevated);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .reorder-answer-box.has-items { border-style: solid; }
+  .reorder-placeholder { font-size: 0.88rem; color: var(--muted); }
+  .reorder-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .reorder-tile {
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.12s;
+    user-select: none;
+  }
+  .reorder-tile:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px); }
+  .reorder-tile.used { opacity: 0.28; pointer-events: none; }
+  .reorder-tile.placed { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .reorder-tile:disabled { cursor: default; transform: none; }
+  .reorder-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
   .feedback {
     display: none;
     padding: 14px 16px;
@@ -686,6 +726,8 @@
   <!-- モード切替 -->
   <div class="mode-bar">
     <button class="mode-btn active" data-mode="drill" onclick="setMode('drill')">練習問題</button>
+    <button class="mode-btn" data-mode="reorder" onclick="setMode('reorder')">並び替え</button>
+    <button class="mode-btn" data-mode="translate" onclick="setMode('translate')">ドイツ語訳</button>
     <button class="mode-btn" data-mode="flashcard" onclick="setMode('flashcard')">単語・例文カード</button>
     <button class="mode-btn" data-mode="conjugation" onclick="setMode('conjugation')">動詞活用</button>
     <button class="mode-btn" data-mode="test" onclick="setMode('test')">テスト</button>
@@ -755,6 +797,15 @@
       <div class="typing-row">
         <input type="text" class="typing-input" id="typingInput" placeholder="ドイツ語を入力してEnter..." onkeydown="if(event.key==='Enter') submitTyping()">
         <button class="btn-primary" onclick="submitTyping()">解答する</button>
+      </div>
+    </div>
+
+    <div class="reorder-area" id="reorderArea">
+      <div class="reorder-answer-box" id="reorderAnswerBox"></div>
+      <div class="reorder-bank" id="reorderBank"></div>
+      <div class="reorder-actions">
+        <button type="button" class="btn-secondary" id="reorderClearBtn" onclick="clearReorder()">やり直す</button>
+        <button type="button" class="btn-primary" id="reorderSubmitBtn" onclick="submitReorder()">解答する</button>
       </div>
     </div>
 
@@ -3334,6 +3385,8 @@ let questionHistory = [];
 let historyIndex = -1;
 let answered = false;
 let fcFlipped = false;
+let reorderTokens = [];
+let reorderSelected = [];
 let sessionCorrect = 0;
 let sessionTotal = 0;
 let streak = 0;
@@ -3447,11 +3500,14 @@ function handleGlobalKey(e) {
   }
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
-  if (currentMode === "drill" || currentMode === "test") {
-    if (!typingMode && !answered && ["1","2","3","4"].includes(e.key)) {
+  if (currentMode === "drill" || currentMode === "test" || currentMode === "reorder" || currentMode === "translate") {
+    if ((currentMode === "drill" || currentMode === "test") && !typingMode && !answered && ["1","2","3","4"].includes(e.key)) {
       const idx = parseInt(e.key, 10) - 1;
       const btns = document.querySelectorAll("#optionsGrid .opt-btn");
       if (btns[idx]) btns[idx].click();
+    } else if (currentMode === "reorder" && !answered && e.key === "Enter") {
+      e.preventDefault();
+      submitReorder();
     } else if (answered && (e.key === "Enter" || e.key === "ArrowRight")) {
       e.preventDefault();
       nextQuestion();
@@ -3470,9 +3526,11 @@ function handleGlobalKey(e) {
 function setMode(mode) {
   currentMode = mode;
   document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-  document.getElementById("filterContainer").style.display = (mode === "drill" || mode === "flashcard") ? "block" : "none";
+  const usesFilter = (mode === "drill" || mode === "reorder" || mode === "translate" || mode === "flashcard");
+  document.getElementById("filterContainer").style.display = usesFilter ? "block" : "none";
   document.getElementById("testControlBar").classList.toggle("show", mode === "test");
-  document.getElementById("drillCard").style.display = (mode === "drill" || mode === "test") ? "block" : "none";
+  const usesDrillCard = (mode === "drill" || mode === "test" || mode === "reorder" || mode === "translate");
+  document.getElementById("drillCard").style.display = usesDrillCard ? "block" : "none";
   document.getElementById("fcTypeBar").style.display = mode === "flashcard" ? "flex" : "none";
   document.getElementById("flashcardArea").style.display = mode === "flashcard" ? "block" : "none";
   document.getElementById("conjTypeBar").style.display = mode === "conjugation" ? "flex" : "none";
@@ -3485,7 +3543,7 @@ function setMode(mode) {
     nextQuestion();
   } else if (mode === "flashcard" && fcType === "vocab" && !currentVocab) {
     nextQuestion();
-  } else if (mode === "drill") {
+  } else if (mode === "drill" || mode === "reorder" || mode === "translate") {
     resetQuestionHistory();
     nextQuestion();
   } else if (mode !== "conjugation") {
@@ -3691,6 +3749,154 @@ function buildFullGermanSentence(q) {
   return q.de.replace(/___/g, () => parts[idx++] || parts[0]);
 }
 
+function getCleanGermanSentence(q) {
+  return buildFullGermanSentence(q).replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+
+function tokenizeForReorder(s) {
+  return s
+    .replace(/\s+-\s+/g, " ")
+    .split(/\s+/)
+    .map(w => w.replace(/^[„"']+|[.?!,:;"'”]+$/g, ""))
+    .filter(w => w && w !== "-" && w !== "A:" && w !== "B:");
+}
+
+function normalizeGermanText(s, expandContractions = false) {
+  let t = s.trim().toLowerCase()
+    .replace(/\s+-\s+/g, " ")
+    .replace(/[„"”'.,?!:;]/g, " ")
+    .replace(/\b(a|b)\b(?=:)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (expandContractions) {
+    const map = {
+      "im": "in dem", "ins": "in das", "am": "an dem", "ans": "an das",
+      "zum": "zu dem", "zur": "zu der", "vom": "von dem", "beim": "bei dem",
+      "aufs": "auf das", "fürs": "für das", "ums": "um das"
+    };
+    t = t.split(" ").map(w => map[w] || w).join(" ");
+  }
+  return t;
+}
+
+function generateClauseOrders(words) {
+  const results = new Set();
+  const add = arr => results.add(arr.join(" "));
+  add(words);
+  if (words.length < 3) return [...results];
+
+  const first = words[0].toLowerCase();
+  const nonV2Starts = new Set(["ja","nein","doch","danke","bitte","wie","wo","woher","wohin","was","wer","wen","wem","wessen","wann","warum","womit","wofür","worüber","welche","welcher","welches","welchen","welchem","ob","weil","dass","wenn","obwohl","als","da","damit","ob","bevor","nachdem","während","seit","bis"]);
+  if (nonV2Starts.has(first)) return [...results];
+
+  const preps = new Set(["in","im","ins","an","am","ans","auf","aufs","aus","bei","beim","für","fürs","gegen","mit","nach","ohne","über","um","ums","unter","von","vom","vor","zu","zum","zur","zwischen","seit","durch"]);
+  const dets = new Set(["der","die","das","den","dem","des","ein","eine","einen","einem","einer","eines","kein","keine","keinen","keinem","keiner","mein","meine","meinen","meinem","meiner","dein","deine","deinen","deinem","deiner","sein","seine","seinen","seinem","seiner","ihr","ihre","ihren","ihrem","ihrer","unser","unsere","unseren","unserem","dieser","diese","dieses","diesen","diesem","jeder","jede","jedes","jeden","jedem","herr","frau"]);
+  const verbsCheck = /^(bin|bist|ist|sind|seid|habe|hast|hat|haben|habt|werde|wirst|wird|werden|werdet|kann|kannst|können|könnt|muss|musst|müssen|müsst|will|willst|wollen|wollt|soll|sollst|sollen|sollt|darf|darfst|dürfen|dürft|mag|magst|mögen|mögt|möchte|möchtest|möchten|möchtet|war|waren|hatte|hatten|wurde|wurden|würde|würden)$/;
+
+  let p1End = 1;
+  if (preps.has(first) && words.length > 2) {
+    p1End = 2;
+    if (dets.has(words[1].toLowerCase()) && words.length > 3) p1End = 3;
+  } else if (dets.has(first) && words.length > 2 && !verbsCheck.test(words[1].toLowerCase())) {
+    p1End = 2;
+  }
+  if (p1End >= words.length - 1) return [...results];
+
+  const p1 = words.slice(0, p1End);
+  const v2 = words[p1End];
+  const endParticles = new Set(["auf","an","aus","ein","mit","nach","vor","zu","zurück","fern","weg","ab","los","her","hin","statt","teil","fest","kennen"]);
+  const lastLower = words[words.length - 1].toLowerCase();
+  const hasVEnd = (words.length - p1End > 2) && (endParticles.has(lastLower) || /^ge.+[tn]$/.test(lastLower) || /ieren$|iert$/.test(lastLower) || /^(sein|haben|werden|machen|gehen|kommen|sehen|lesen|fahren|arbeiten|lernen|kaufen|helfen|geben|nehmen|sprechen|essen|trinken|schlafen|bleiben|finden|suchen|spielen|wohnen|reisen)$/.test(lastLower));
+  const vEnd = hasVEnd ? [words[words.length - 1]] : [];
+  const midWords = words.slice(p1End + 1, hasVEnd ? words.length - 1 : words.length);
+  if (midWords.length === 0) return [...results];
+
+  const chunks = [];
+  for (let i = 0; i < midWords.length; i++) {
+    const w = midWords[i].toLowerCase();
+    if (preps.has(w) && i + 1 < midWords.length) {
+      if (dets.has(midWords[i + 1].toLowerCase()) && i + 2 < midWords.length) {
+        chunks.push(midWords.slice(i, i + 3));
+        i += 2;
+      } else {
+        chunks.push(midWords.slice(i, i + 2));
+        i += 1;
+      }
+    } else if (dets.has(w) && i + 1 < midWords.length) {
+      chunks.push(midWords.slice(i, i + 2));
+      i += 1;
+    } else {
+      chunks.push([midWords[i]]);
+    }
+  }
+
+  const fixedMid = new Set(["nicht","sehr","es","sich","mich","dich","uns","euch","auch","noch","schon","mal","ja","doch","etwas"]);
+  for (let i = 0; i < chunks.length; i++) {
+    if (chunks[i].length === 1 && fixedMid.has(chunks[i][0].toLowerCase())) continue;
+    const restChunks = chunks.filter((_, idx) => idx !== i);
+    add([...chunks[i], v2, ...p1, ...restChunks.flat(), ...vEnd]);
+    if (restChunks.length > 0 && /^(ich|du|er|sie|es|wir|ihr|man)$/i.test(restChunks[0][0])) {
+      add([...chunks[i], v2, ...restChunks[0], ...p1, ...restChunks.slice(1).flat(), ...vEnd]);
+    }
+  }
+
+  for (let i = 0; i < chunks.length - 1; i++) {
+    const a = chunks[i], b = chunks[i + 1];
+    if ((a.length === 1 && fixedMid.has(a[0].toLowerCase())) || (b.length === 1 && fixedMid.has(b[0].toLowerCase()))) continue;
+    const swapped = [...chunks];
+    swapped[i] = b; swapped[i + 1] = a;
+    add([...p1, v2, ...swapped.flat(), ...vEnd]);
+  }
+
+  return [...results];
+}
+
+function generateValidGermanOrders(canonical) {
+  const valid = new Set();
+  const normFull = normalizeGermanText(canonical, false);
+  valid.add(normFull);
+
+  const commaParts = canonical.split(/,\s*/);
+  if (commaParts.length === 2) {
+    const subConj = /^(weil|dass|wenn|obwohl|als|da|damit|ob|bevor|nachdem|während|seit|bis)\b/i;
+    const leftWords = tokenizeForReorder(commaParts[0]);
+    const rightWords = tokenizeForReorder(commaParts[1]);
+    if (subConj.test(commaParts[0].trim()) && rightWords.length >= 2) {
+      const mainV2 = rightWords[0];
+      const mainSubj = rightWords[1];
+      const mainRest = rightWords.slice(2);
+      const mainNormal = [mainSubj, mainV2, ...mainRest];
+      generateClauseOrders(mainNormal).forEach(mo => {
+        valid.add(normalizeGermanText(`${mo} ${leftWords.join(" ")}`, false));
+      });
+      valid.add(normalizeGermanText(`${leftWords.join(" ")} ${rightWords.join(" ")}`, false));
+    } else if (subConj.test(commaParts[1].trim()) && leftWords.length >= 3) {
+      generateClauseOrders(leftWords).forEach(mo => {
+        valid.add(normalizeGermanText(`${mo} ${rightWords.join(" ")}`, false));
+      });
+      const lWords = leftWords;
+      valid.add(normalizeGermanText(`${rightWords.join(" ")} ${lWords[1]} ${lWords[0]} ${lWords.slice(2).join(" ")}`, false));
+    }
+  }
+
+  if (!canonical.includes("?")) {
+    const tokens = tokenizeForReorder(canonical);
+    generateClauseOrders(tokens).forEach(o => valid.add(normalizeGermanText(o, false)));
+  }
+
+  return valid;
+}
+
+function isValidGermanSubmission(userStr, canonicalStr, expandContractions = false) {
+  const userNorm = normalizeGermanText(userStr, expandContractions);
+  if (!userNorm) return false;
+  const validSet = generateValidGermanOrders(canonicalStr);
+  for (const v of validSet) {
+    if (normalizeGermanText(v, expandContractions) === userNorm) return true;
+  }
+  return false;
+}
+
 function getVocabPool() {
   const vocabMap = getBookVocab();
   const titles = getBookTitles();
@@ -3879,11 +4085,6 @@ function renderQuestion() {
   if (!currentQ) return;
   const q = currentQ;
 
-  // --- 1. 練習問題・テスト表示 ---
-  document.getElementById("baseLemma").textContent = q.lemma;
-  document.getElementById("sentenceDe").innerHTML = formatSentenceWithBlanks(q.de, "blankSlot");
-  document.getElementById("sentenceJa").textContent = q.ja;
-
   const hintBox = document.getElementById("hintBox");
   hintBox.textContent = `ヒント: ${q.hint}`;
   hintBox.classList.toggle("hidden", !showHint);
@@ -3894,24 +4095,58 @@ function renderQuestion() {
 
   const grid = document.getElementById("optionsGrid");
   const typeArea = document.getElementById("typingArea");
-  if (typingMode) {
+  const reorderArea = document.getElementById("reorderArea");
+  const inp = document.getElementById("typingInput");
+
+  if (currentMode === "reorder") {
+    const label = q.cat === "textbook" ? `Lektion ${q.lessonIdx || 1}（${q.subType === "orig" ? "本文" : "類題"}）` : "並び替え";
+    document.getElementById("baseLemma").textContent = label;
+    document.getElementById("sentenceDe").textContent = q.ja;
+    document.getElementById("sentenceJa").textContent = "";
     grid.style.display = "none";
+    typeArea.classList.remove("show");
+    reorderArea.classList.add("show");
+    const clean = getCleanGermanSentence(q);
+    const rawTokens = tokenizeForReorder(clean);
+    reorderTokens = shuffle(rawTokens.map((text, idx) => ({ id: idx, text })));
+    reorderSelected = [];
+    renderReorder();
+  } else if (currentMode === "translate") {
+    const label = q.cat === "textbook" ? `Lektion ${q.lessonIdx || 1}（${q.subType === "orig" ? "本文" : "類題"}）` : "ドイツ語訳";
+    document.getElementById("baseLemma").textContent = label;
+    document.getElementById("sentenceDe").textContent = q.ja;
+    document.getElementById("sentenceJa").textContent = "";
+    grid.style.display = "none";
+    reorderArea.classList.remove("show");
     typeArea.classList.add("show");
-    const inp = document.getElementById("typingInput");
+    inp.placeholder = "ドイツ語訳を入力してEnter...";
     inp.value = "";
     inp.disabled = false;
     setTimeout(() => inp.focus(), 50);
   } else {
-    typeArea.classList.remove("show");
-    grid.style.display = "grid";
-    grid.innerHTML = "";
-    currentChoices.forEach((c, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "opt-btn";
-      btn.innerHTML = `<span class="opt-key">${idx + 1}</span><span>${c}</span>`;
-      btn.onclick = () => checkAnswer(c, btn);
-      grid.appendChild(btn);
-    });
+    document.getElementById("baseLemma").textContent = q.lemma;
+    document.getElementById("sentenceDe").innerHTML = formatSentenceWithBlanks(q.de, "blankSlot");
+    document.getElementById("sentenceJa").textContent = q.ja;
+    reorderArea.classList.remove("show");
+    inp.placeholder = "ドイツ語を入力してEnter...";
+    if (typingMode) {
+      grid.style.display = "none";
+      typeArea.classList.add("show");
+      inp.value = "";
+      inp.disabled = false;
+      setTimeout(() => inp.focus(), 50);
+    } else {
+      typeArea.classList.remove("show");
+      grid.style.display = "grid";
+      grid.innerHTML = "";
+      currentChoices.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-key">${idx + 1}</span><span>${c}</span>`;
+        btn.onclick = () => checkAnswer(c, btn);
+        grid.appendChild(btn);
+      });
+    }
   }
 
   // --- 2. フラッシュカード表示 ---
@@ -3948,23 +4183,9 @@ function normalizeAns(s) {
   return s.trim().toLowerCase().replace(/\s*\.\.\.\s*/g, " ").replace(/\s+/g, " ");
 }
 
-function checkAnswer(userAns, clickedBtn = null) {
-  if (answered || !currentQ) return;
-  answered = true;
+function recordExerciseResult(isCorrect) {
   sessionTotal++;
   stats.total++;
-
-  const isCorrect = normalizeAns(userAns) === normalizeAns(currentQ.ans);
-  const ansParts = currentQ.ans.split(/\s*\.\.\.\s*/);
-
-  for (let i = 0; i < 4; i++) {
-    const slot = document.getElementById(`blankSlot_${i}`);
-    if (slot) {
-      slot.textContent = ansParts[i] || ansParts[0];
-      slot.classList.add("solved");
-    }
-  }
-
   if (isCorrect) {
     sessionCorrect++;
     streak++;
@@ -3976,15 +4197,31 @@ function checkAnswer(userAns, clickedBtn = null) {
     streak = 0;
     wrongIds.add(currentQ.id);
   }
-
   updateSrs(currentQ.id, isCorrect);
-
   localStorage.setItem("de_drill_wrong_v3", JSON.stringify([...wrongIds]));
   localStorage.setItem("de_drill_solved_v3", JSON.stringify([...solvedIds]));
   localStorage.setItem("de_drill_stats_v1", JSON.stringify(stats));
-
   const scoreEl = document.getElementById("sessionScore");
   if (scoreEl) scoreEl.textContent = `${sessionCorrect} / ${sessionTotal}`;
+  renderTabs();
+  if (currentMode === "test") renderTestControls();
+  if (autoSpeak) speakCurrent();
+}
+
+function checkAnswer(userAns, clickedBtn = null) {
+  if (answered || !currentQ) return;
+  answered = true;
+
+  const isCorrect = normalizeAns(userAns) === normalizeAns(currentQ.ans);
+  const ansParts = currentQ.ans.split(/\s*\.\.\.\s*/);
+
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById(`blankSlot_${i}`);
+    if (slot) {
+      slot.textContent = ansParts[i] || ansParts[0];
+      slot.classList.add("solved");
+    }
+  }
 
   if (!typingMode) {
     document.querySelectorAll("#optionsGrid .opt-btn").forEach(b => {
@@ -4000,15 +4237,101 @@ function checkAnswer(userAns, clickedBtn = null) {
   fb.className = `feedback show ${isCorrect ? "ok" : "ng"}`;
   fb.innerHTML = `<strong>${isCorrect ? "正解！" : `不正解（正解: ${currentQ.ans}）`}</strong><br>${currentQ.exp}`;
 
-  renderTabs();
-  if (currentMode === "test") renderTestControls();
-  if (autoSpeak) speakCurrent();
+  recordExerciseResult(isCorrect);
+}
+
+function renderReorder() {
+  const ansBox = document.getElementById("reorderAnswerBox");
+  const bank = document.getElementById("reorderBank");
+  const clearBtn = document.getElementById("reorderClearBtn");
+  const submitBtn = document.getElementById("reorderSubmitBtn");
+
+  ansBox.innerHTML = "";
+  ansBox.classList.toggle("has-items", reorderSelected.length > 0);
+  if (reorderSelected.length === 0) {
+    const ph = document.createElement("span");
+    ph.className = "reorder-placeholder";
+    ph.textContent = "下の単語を正しい順番にタップしてください";
+    ansBox.appendChild(ph);
+  } else {
+    reorderSelected.forEach((tokIdx, pos) => {
+      const tok = reorderTokens[tokIdx];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "reorder-tile placed";
+      btn.textContent = tok.text;
+      btn.disabled = answered;
+      btn.onclick = () => removeReorderTile(pos);
+      ansBox.appendChild(btn);
+    });
+  }
+
+  const usedSet = new Set(reorderSelected);
+  bank.innerHTML = "";
+  reorderTokens.forEach((tok, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `reorder-tile${usedSet.has(idx) ? " used" : ""}`;
+    btn.textContent = tok.text;
+    btn.disabled = answered || usedSet.has(idx);
+    btn.onclick = () => pickReorderTile(idx);
+    bank.appendChild(btn);
+  });
+
+  clearBtn.disabled = answered || reorderSelected.length === 0;
+  submitBtn.disabled = answered || reorderSelected.length !== reorderTokens.length;
+}
+
+function pickReorderTile(idx) {
+  if (answered || reorderSelected.includes(idx)) return;
+  reorderSelected.push(idx);
+  renderReorder();
+}
+
+function removeReorderTile(pos) {
+  if (answered) return;
+  reorderSelected.splice(pos, 1);
+  renderReorder();
+}
+
+function clearReorder() {
+  if (answered) return;
+  reorderSelected = [];
+  renderReorder();
+}
+
+function submitReorder() {
+  if (answered || !currentQ || reorderSelected.length !== reorderTokens.length) return;
+  answered = true;
+  const userSentence = reorderSelected.map(i => reorderTokens[i].text).join(" ");
+  const canonical = getCleanGermanSentence(currentQ);
+  const isCorrect = isValidGermanSubmission(userSentence, canonical, false);
+
+  renderReorder();
+  const fb = document.getElementById("feedbackBox");
+  fb.className = `feedback show ${isCorrect ? "ok" : "ng"}`;
+  fb.innerHTML = `<strong>${isCorrect ? `正解！（解答例: ${canonical}）` : `不正解（解答例: ${canonical}）`}</strong><br>${currentQ.exp}`;
+  recordExerciseResult(isCorrect);
+}
+
+function checkTranslateAnswer(userVal) {
+  if (answered || !currentQ) return;
+  answered = true;
+  document.getElementById("typingInput").disabled = true;
+  const canonical = getCleanGermanSentence(currentQ);
+  const isCorrect = isValidGermanSubmission(userVal, canonical, true);
+  const fb = document.getElementById("feedbackBox");
+  fb.className = `feedback show ${isCorrect ? "ok" : "ng"}`;
+  fb.innerHTML = `<strong>${isCorrect ? `正解！（解答例: ${canonical}）` : `不正解（解答例: ${canonical}）`}</strong><br>${currentQ.exp}`;
+  recordExerciseResult(isCorrect);
 }
 
 function submitTyping() {
+  if (answered) { nextQuestion(); return; }
   const val = document.getElementById("typingInput").value;
   if (!val.trim()) return;
-  checkAnswer(val, null);
+  if (currentMode === "translate") checkTranslateAnswer(val);
+  else checkAnswer(val, null);
 }
 
 // --- フラッシュカード操作 ---
